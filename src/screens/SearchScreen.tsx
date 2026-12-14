@@ -375,7 +375,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ onOpenPlaylist }) =>
         )}
       </header>
 
-      <main className="px-4 pt-4 space-y-8">
+      <main className="relative z-10 px-4 pt-4 space-y-8">
         {!isSearching && isSearchFocused ? (
           /* Dedicated Search History View (when tapping the Search Bar) */
           <div className="space-y-5">
@@ -415,7 +415,9 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ onOpenPlaylist }) =>
                             <img
                               src={item.track.coverUrl}
                               alt={item.track.title}
-                              className="w-full h-full object-cover"
+                              className={`w-full h-full object-cover ${
+                                item.track.coverUrl.includes('i.ytimg.com') ? 'scale-[1.35]' : ''
+                              }`}
                             />
                             <span className="absolute inset-0 bg-black/35 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                               <Play className="w-4 h-4 text-white fill-white" />

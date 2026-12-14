@@ -93,7 +93,7 @@ export const AmbientOrbs: React.FC<{ color: string; className?: string }> = ({
 }) => (
   <div
     aria-hidden="true"
-    className={`pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden ${className}`}
+    className={`pointer-events-none absolute inset-x-0 top-0 z-0 h-[420px] overflow-hidden ${className}`}
   >
     <div
       style={{ background: hexToRgba(color, 0.5) }}
