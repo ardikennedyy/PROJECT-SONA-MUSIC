@@ -1,0 +1,21 @@
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Environment secrets (NEVER commit API keys!)
+.env
+.env.local
+.env.*.local
+
+# Design reference archive
+stitch_spotify_mobile_app_ui/
+*.zip
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

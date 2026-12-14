@@ -1,0 +1,247 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  html,
+  body {
+    background-color: #030303;
+    color: #ffffff;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+  }
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Liquid Glass / Frosted Glass surfaces */
+/* Clean flat dark YouTube Music surfaces (no frosted glass) */
+.liquid-glass {
+  background-color: #181818;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.liquid-glass-nav {
+  background-color: #212121;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card {
+  background-color: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* 3-bar Equalizer animation */
+@keyframes eqBar1 {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+@keyframes eqBar2 {
+  0%, 100% { transform: scaleY(0.85); }
+  35% { transform: scaleY(0.2); }
+  70% { transform: scaleY(0.95); }
+}
+@keyframes eqBar3 {
+  0%, 100% { transform: scaleY(0.45); }
+  45% { transform: scaleY(1); }
+  80% { transform: scaleY(0.3); }
+}
+
+.eq-bar-1 {
+  animation: eqBar1 0.72s ease-in-out infinite;
+  transform-origin: bottom;
+  will-change: transform;
+}
+.eq-bar-2 {
+  animation: eqBar2 0.58s ease-in-out infinite;
+  transform-origin: bottom;
+  will-change: transform;
+}
+.eq-bar-3 {
+  animation: eqBar3 0.66s ease-in-out infinite;
+  transform-origin: bottom;
+  will-change: transform;
+}
+
+/* Aura Mix subtle shimmer */
+@keyframes smartShimmer {
+  0% {
+    filter: drop-shadow(0 0 3px rgba(45, 212, 191, 0.4));
+    opacity: 0.9;
+  }
+  50% {
+    filter: drop-shadow(0 0 9px rgba(129, 140, 248, 0.9));
+    opacity: 1;
+  }
+  100% {
+    filter: drop-shadow(0 0 3px rgba(45, 212, 191, 0.4));
+    opacity: 0.9;
+  }
+}
+
+.smart-shuffle-glow {
+  animation: smartShimmer 2.4s ease-in-out infinite;
+}
+
+/* Marquee scrolling animation */
+@keyframes marqueeScroll {
+  0%, 15% {
+    transform: translateX(0%);
+  }
+  85%, 100% {
+    transform: translateX(var(--marquee-offset, -30%));
+  }
+}
+
+.animate-marquee {
+  animation: marqueeScroll var(--marquee-duration, 10s) linear infinite alternate;
+}
+
+/* ---------- Living UI effects ---------- */
+@keyframes orbFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(34px, 26px, 0) scale(1.12); }
+}
+@keyframes orbFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-40px, 18px, 0) scale(0.92); }
+}
+@keyframes orbFloatC {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); }
+  50% { transform: translate3d(22px, -30px, 0) scale(1.1); }
+}
+.orb-a {
+  animation: orbFloatA 14s ease-in-out infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+.orb-b {
+  animation: orbFloatB 18s ease-in-out infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+.orb-c {
+  animation: orbFloatC 16s ease-in-out infinite;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+@keyframes shimmerSweep {
+  0% { background-position: -240px 0; }
+  100% { background-position: 240px 0; }
+}
+.skeleton-shimmer {
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 240px 100%;
+  background-repeat: no-repeat;
+  animation: shimmerSweep 1.3s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(255, 107, 53, 0.35), 0 0 0 0 rgba(255, 107, 53, 0.45); }
+  50% { box-shadow: 0 4px 18px rgba(255, 107, 53, 0.55), 0 0 0 9px rgba(255, 107, 53, 0); }
+}
+.play-glow-pulse {
+  animation: glowPulse 2s ease-out infinite;
+}
+
+@keyframes coverBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+.cover-breath {
+  animation: coverBreath 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes gradientPan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.gradient-pan {
+  background-size: 220% 220%;
+  animation: gradientPan 9s ease-in-out infinite;
+}
+
+@keyframes shineSweep {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  60%, 100% { transform: translateX(260%) skewX(-18deg); }
+}
+.shine-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: shineSweep 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes liveDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.75); }
+}
+.live-dot {
+  animation: liveDot 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-a, .orb-b, .orb-c, .skeleton-shimmer, .play-glow-pulse, .cover-breath,
+  .gradient-pan, .shine-sweep::after, .live-dot {
+    animation: none !important;
+  }
+}
+
+/* Custom Range Input for Audio Controls */
+input[type='range'].sona-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].sona-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+input[type='range'].sona-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  margin-top: -5px;
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].sona-range::-webkit-slider-thumb:active {
+  transform: scale(1.25);
+}
