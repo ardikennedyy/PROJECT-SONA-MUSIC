@@ -11,6 +11,7 @@ export interface YTPlayerInstance {
   getCurrentTime: () => number;
   getDuration: () => number;
   getPlayerState: () => number;
+  getVideoData?: () => { video_id?: string; title?: string };
 }
 
 declare global {
@@ -120,7 +121,9 @@ export async function playYouTubeVideo(videoId: string, startSec = 0, volume = 1
     player.setVolume(Math.max(0, Math.min(100, Math.round(volume))));
     if (currentLoadedVideoId !== videoId) {
       currentLoadedVideoId = videoId;
-      player.loadVideoById(videoId, startSec);
+      // Stop previous video immediately so no stale audio or timestamp bleeds over
+      player.stopVideo();
+      player.loadVideoById(videoId, Math.max(0, startSec));
     } else {
       player.playVideo();
     }
@@ -132,6 +135,15 @@ export async function playYouTubeVideo(videoId: string, startSec = 0, volume = 1
 export function pauseYouTubeVideo() {
   try {
     playerInstance?.pauseVideo();
+  } catch {
+    // Ignore
+  }
+}
+
+export function stopYouTubeVideo() {
+  currentLoadedVideoId = null;
+  try {
+    playerInstance?.stopVideo();
   } catch {
     // Ignore
   }
@@ -153,9 +165,23 @@ export function setYouTubeVolume(volume0to100: number) {
   }
 }
 
-export function getYouTubeTimeAndDuration(): { time: number; duration: number } | null {
+export function getYouTubeTimeAndDuration(
+  expectedVideoId?: string
+): { time: number; duration: number } | null {
   if (!playerInstance) return null;
   try {
+    if (expectedVideoId) {
+      const loadedId = playerInstance.getVideoData?.()?.video_id;
+      // Ignore stale timestamps/duration while iframe is still transitioning from previous video
+      if (loadedId && loadedId !== expectedVideoId) {
+        return null;
+      }
+      const state = playerInstance.getPlayerState?.();
+      // Only report live time when actually playing, paused, or buffering the target video
+      if (state === -1 || state === 5) {
+        return null;
+      }
+    }
     const time = playerInstance.getCurrentTime();
     const duration = playerInstance.getDuration();
     if (Number.isFinite(time)) {

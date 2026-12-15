@@ -8,6 +8,7 @@ import {
   seekYouTubeVideo,
   setYouTubeEndedHandler,
   setYouTubeVolume,
+  stopYouTubeVideo,
 } from '../utils/youtubePlayer';
 
 function midiToFreq(midi: number): number {
@@ -60,6 +61,7 @@ export function useAudioEngine({
   const sleepFadeRef = useRef(sleepFadeMultiplier);
 
   const currentTimeRef = useRef(0);
+  const lastTrackIdRef = useRef<string>(track.id);
   const lastFrameRef = useRef<number | null>(null);
   const stepTimerRef = useRef<number | null>(null);
   const stepCountRef = useRef(0);
@@ -437,17 +439,30 @@ export function useAudioEngine({
       rafRef.current = null;
     }
 
+    const isNewTrack = lastTrackIdRef.current !== track.id;
+    if (isNewTrack) {
+      lastTrackIdRef.current = track.id;
+      currentTimeRef.current = 0;
+      stepCountRef.current = 0;
+      onTimeUpdateRef.current(0);
+    }
+
     // 0. Handle Official YouTube Music Full-Length Track via YouTube IFrame API
     if (track.youtubeVideoId) {
       audioElRef.current?.pause();
       onlineAudioRef.current?.pause();
       setYouTubeVolume(sleepFadeRef.current * 100);
 
+      const expectedVideoId = track.youtubeVideoId;
       if (isPlaying) {
-        playYouTubeVideo(track.youtubeVideoId, currentTimeRef.current, sleepFadeRef.current * 100);
+        playYouTubeVideo(
+          expectedVideoId,
+          isNewTrack ? 0 : currentTimeRef.current,
+          sleepFadeRef.current * 100
+        );
         const pollId = window.setInterval(() => {
-          if (!isPlayingRef.current) return;
-          const info = getYouTubeTimeAndDuration();
+          if (!isPlayingRef.current || trackRef.current.youtubeVideoId !== expectedVideoId) return;
+          const info = getYouTubeTimeAndDuration(expectedVideoId);
           if (info) {
             currentTimeRef.current = info.time;
             onTimeUpdateRef.current(info.time);
@@ -461,13 +476,17 @@ export function useAudioEngine({
           window.clearInterval(pollId);
         };
       } else {
-        pauseYouTubeVideo();
+        if (isNewTrack) {
+          stopYouTubeVideo();
+        } else {
+          pauseYouTubeVideo();
+        }
         return;
       }
     }
 
-    // Pause YouTube player if switching to Audius / local track
-    pauseYouTubeVideo();
+    // Fully stop YouTube player when switching to Audius / local track
+    stopYouTubeVideo();
 
     // 1. Handle online catalog HTTPS full-length stream (Audius)
     if (track.audioUrl && track.isOnline) {
