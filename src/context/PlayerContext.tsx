@@ -31,6 +31,11 @@ import {
 import { extractDominantColor } from '../utils/colorExtractor';
 import { fetchSyncedLyricsForTrack } from '../utils/lyricsApi';
 import {
+  buildCleanLockScreenArtwork,
+  cleanLockScreenMetadata,
+  syncLockScreenAudioAnchor,
+} from '../utils/mediaSessionLockScreen';
+import {
   deleteOfflineTrack,
   loadAllOfflineTracks,
   saveOfflineTrackBlob,
@@ -1428,21 +1433,68 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setAudioEffects((prev) => ({ ...prev, audioNormalization: enabled }));
   }, []);
 
-  // Media Session API: Lock Screen, Notification Bar & Bluetooth Headset controls
+  // Media Session API: Android / iOS Lock Screen & Notification Media Player Widget
+  // 1. Keep silent audio anchor active during YouTube IFrame playback so Android always shows sona's lock-screen widget
+  useEffect(() => {
+    const shouldAnchor = Boolean(hasActiveTrack && isPlaying && currentTrack.youtubeVideoId);
+    syncLockScreenAudioAnchor(shouldAnchor);
+  }, [hasActiveTrack, isPlaying, currentTrack.youtubeVideoId]);
+
+  // 2. Set clean square artwork + neat title/artist ONCE per track change (no flicker)
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    if (!hasActiveTrack || currentTrack.id === 'sona-loading') return;
+
+    let cancelled = false;
+    const { title, artist } = cleanLockScreenMetadata(currentTrack.title, currentTrack.artist);
+
+    // Immediately set metadata with raw cover so lock screen updates in 0ms
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: currentTrack.title,
-        artist: currentTrack.artist,
-        album: currentTrack.album,
+        title,
+        artist,
+        album: currentTrack.album || 'sona Music',
         artwork: currentTrack.coverUrl
-          ? [
-              { src: currentTrack.coverUrl, sizes: '256x256', type: 'image/jpeg' },
-              { src: currentTrack.coverUrl, sizes: '512x512', type: 'image/jpeg' },
-            ]
-          : [],
+          ? [{ src: currentTrack.coverUrl, sizes: '512x512', type: 'image/jpeg' }]
+          : [{ src: '/icon.svg', sizes: '512x512', type: 'image/svg+xml' }],
       });
+    } catch {
+      // Ignore unsupported environments
+    }
+
+    // Upgrade to clean 512x512 square-cropped artwork (zero YouTube black bars)
+    buildCleanLockScreenArtwork(currentTrack.coverUrl).then((artwork) => {
+      if (cancelled) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title,
+          artist,
+          album: currentTrack.album || 'sona Music',
+          artwork,
+        });
+      } catch {
+        // Ignore
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    hasActiveTrack,
+    currentTrack.id,
+    currentTrack.title,
+    currentTrack.artist,
+    currentTrack.album,
+    currentTrack.coverUrl,
+  ]);
+
+  // 3. Smoothly sync Lock Screen play/pause state & live seekable progress bar (once per second)
+  const roundedSecond = Math.floor(currentTime);
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    if (!hasActiveTrack || currentTrack.id === 'sona-loading') return;
+    try {
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
       if (
         'setPositionState' in navigator.mediaSession &&
@@ -1458,23 +1510,41 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch {
       // Ignore unsupported environments
     }
-  }, [currentTrack, isPlaying, currentTime]);
+  }, [hasActiveTrack, currentTrack.id, currentTrack.duration, isPlaying, roundedSecond]);
 
+  // 4. Register full Lock Screen / Notification / Bluetooth Headset controls
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
     const ms = navigator.mediaSession;
     try {
-      ms.setActionHandler('play', () => togglePlay());
-      ms.setActionHandler('pause', () => togglePlay());
+      ms.setActionHandler('play', () => {
+        resumeContext();
+        setIsPlaying(true);
+      });
+      ms.setActionHandler('pause', () => {
+        setIsPlaying(false);
+      });
+      ms.setActionHandler('stop', () => {
+        setIsPlaying(false);
+        seekTo(0);
+      });
       ms.setActionHandler('previoustrack', () => playPrevious());
       ms.setActionHandler('nexttrack', () => playNext());
       ms.setActionHandler('seekto', (details) => {
         if (typeof details.seekTime === 'number') seekTo(details.seekTime);
       });
+      ms.setActionHandler('seekbackward', (details) => {
+        const offset = details.seekOffset || 10;
+        seekTo(Math.max(0, currentTime - offset));
+      });
+      ms.setActionHandler('seekforward', (details) => {
+        const offset = details.seekOffset || 10;
+        seekTo(Math.min(currentTrack.duration, currentTime + offset));
+      });
     } catch {
       // Ignore unsupported handlers
     }
-  }, [togglePlay, playPrevious, playNext, seekTo]);
+  }, [resumeContext, playPrevious, playNext, seekTo, currentTime, currentTrack.duration]);
 
   const value = useMemo<PlayerContextValue>(
     () => ({

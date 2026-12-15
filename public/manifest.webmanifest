@@ -1,12 +1,15 @@
 {
   "name": "sona Music",
   "short_name": "sona",
-  "description": "Mobile-first music streaming with 5-Band EQ, Ambient Soundscapes, and Global Catalog",
+  "description": "Mobile-first music streaming with YouTube Music & Audius full tracks, live synced lyrics, 5-Band EQ, and offline storage",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#030303",
-  "theme_color": "#030303",
+  "background_color": "#08080b",
+  "theme_color": "#08080b",
+  "categories": ["music", "entertainment"],
   "icons": [
     {
       "src": "/icon.svg",
