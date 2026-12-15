@@ -268,7 +268,7 @@ export const LyricsCardModal: React.FC = () => {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={() => setIsLyricsCardOpen(false)}
-      className="fixed inset-0 z-[70] bg-black/85 flex items-end justify-center"
+      className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-md flex items-end justify-center p-2.5"
     >
       <motion.div
         initial={{ y: '100%' }}
@@ -276,23 +276,25 @@ export const LyricsCardModal: React.FC = () => {
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 340, damping: 34 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-2xl bg-[#121212] border-t border-white/10 p-5 pb-8 text-white shadow-2xl space-y-4"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto no-scrollbar rounded-[32px] bg-[#121218]/85 backdrop-blur-2xl border border-white/[0.16] p-4 pb-[calc(18px+env(safe-area-inset-bottom,0px))] text-white shadow-[0_24px_64px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.18)] space-y-3.5"
       >
         <div className="w-10 h-1 rounded-full bg-white/25 mx-auto" />
 
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-[18px] font-bold text-white">Share Lyrics Card</h2>
-            <p className="text-[12px] text-[#aaaaaa]">Select up to 4 lines to export</p>
+        {/* Floating iOS Dock Header Pill */}
+        <div className="h-[54px] px-2 pl-4 rounded-full bg-[#1a1a22]/80 backdrop-blur-2xl border border-white/[0.16] shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="font-display text-[16px] font-bold text-white leading-tight truncate">
+              Share Lyrics Card
+            </h2>
+            <p className="text-[11px] text-white/55 truncate">Pilih hingga 4 baris lirik</p>
           </div>
           <button
             type="button"
             aria-label="Close"
             onClick={() => setIsLyricsCardOpen(false)}
-            className="p-2 rounded-full text-[#aaaaaa] hover:text-white hover:bg-white/10"
+            className="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-white/80 hover:text-white flex items-center justify-center active:scale-90 transition-all shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -301,10 +303,10 @@ export const LyricsCardModal: React.FC = () => {
           style={{
             background: `linear-gradient(160deg, ${colors.bgTop} 0%, ${colors.bgBottom} 100%)`,
           }}
-          className="rounded-2xl p-5 border border-white/15 shadow-2xl space-y-5"
+          className="rounded-[24px] p-5 border border-white/20 shadow-[0_14px_34px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] space-y-5"
         >
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 shadow bg-[#1C1C1E]">
+            <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 shadow ring-1 ring-white/15 bg-[#1C1C1E]">
               <img
                 src={currentTrack.coverUrl}
                 alt={currentTrack.title}
@@ -314,14 +316,16 @@ export const LyricsCardModal: React.FC = () => {
               />
             </div>
             <div className="min-w-0">
-              <p className="text-[14px] font-bold text-white truncate">{currentTrack.title}</p>
+              <p className="font-display text-[14px] font-bold text-white truncate">
+                {currentTrack.title}
+              </p>
               <p className="text-[12px] text-white/75 truncate">{currentTrack.artist}</p>
             </div>
           </div>
 
           <div className="space-y-2 py-2">
             {selectedLines.map((line, i) => (
-              <p key={i} className="text-[20px] font-extrabold text-white leading-snug">
+              <p key={i} className="font-display text-[20px] font-extrabold text-white leading-snug">
                 {line}
               </p>
             ))}
@@ -332,7 +336,9 @@ export const LyricsCardModal: React.FC = () => {
               <span className="w-5 h-5 rounded-full bg-[#FF6B35] flex items-center justify-center">
                 <AudioLines className="w-3 h-3 text-white" />
               </span>
-              <span className="text-[13px] font-extrabold text-white tracking-tight">sona</span>
+              <span className="font-display text-[13px] font-extrabold text-white tracking-tight">
+                sona
+              </span>
             </div>
             <span className="text-[10px] uppercase tracking-widest text-white/60 font-semibold">
               Lyrics Quote
@@ -340,10 +346,10 @@ export const LyricsCardModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Theme Swatches */}
-        <div className="flex items-center justify-between">
-          <span className="text-[12px] font-semibold text-[#aaaaaa]">Card style</span>
-          <div className="flex items-center gap-2">
+        {/* Theme Swatches inside iOS Dock Capsule */}
+        <div className="p-1.5 pl-3 rounded-full bg-[#1a1a22]/75 backdrop-blur-2xl border border-white/[0.14] shadow-[0_8px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold text-white/60 shrink-0">Style</span>
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             {(
               [
                 { id: 'album', label: 'Album', color: dominantColor },
@@ -356,15 +362,15 @@ export const LyricsCardModal: React.FC = () => {
                 key={t.id}
                 type="button"
                 onClick={() => setTheme(t.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition-all shrink-0 active:scale-95 ${
                   theme === t.id
-                    ? 'border-white bg-white/15 text-white'
-                    : 'border-white/10 bg-[#181818] text-[#aaaaaa]'
+                    ? 'border-white/30 bg-white/[0.18] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                    : 'border-transparent bg-transparent text-white/60 hover:text-white'
                 }`}
               >
                 <span
                   style={{ backgroundColor: t.color }}
-                  className="w-3 h-3 rounded-full border border-white/30"
+                  className="w-3 h-3 rounded-full border border-white/35"
                 />
                 {t.label}
               </button>
@@ -372,8 +378,8 @@ export const LyricsCardModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Line Picker */}
-        <div className="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar rounded-xl bg-[#181818] p-2.5 border border-white/[0.06]">
+        {/* Line Picker inside Translucent iOS Glass Card */}
+        <div className="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar rounded-[24px] bg-[#1a1a22]/70 backdrop-blur-2xl p-2.5 border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
           {currentTrack.lyrics.map((line, idx) => {
             const isSelected = selectedIndices.includes(idx);
             return (
@@ -381,25 +387,25 @@ export const LyricsCardModal: React.FC = () => {
                 key={`${line.time}-${idx}`}
                 type="button"
                 onClick={() => toggleLine(idx)}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-[13px] transition-colors ${
+                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-full text-left text-[13px] transition-all ${
                   isSelected
-                    ? 'bg-white text-[#030303] font-semibold'
-                    : 'text-[#cccccc] hover:bg-white/[0.06]'
+                    ? 'bg-white text-[#08080b] font-bold shadow-[0_4px_12px_rgba(255,255,255,0.2)]'
+                    : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
                 }`}
               >
                 <span className="truncate">{line.text}</span>
-                {isSelected && <Check className="w-4 h-4 shrink-0" />}
+                {isSelected && <Check className="w-4 h-4 shrink-0 text-[#FF6B35]" />}
               </button>
             );
           })}
         </div>
 
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
+        {/* Unified Floating iOS Dock Action Bar */}
+        <div className="p-1.5 rounded-full bg-[#1a1a22]/80 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.14)] grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={handleCopyQuote}
-            className="flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#212121] hover:bg-[#2b2b2b] text-[13px] font-semibold text-white active:scale-95 transition-all"
+            className="flex items-center justify-center gap-2 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12] text-[13px] font-semibold text-white active:scale-95 transition-all"
           >
             <Copy className="w-4 h-4" />
             Copy quote
@@ -407,7 +413,7 @@ export const LyricsCardModal: React.FC = () => {
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#FF6B35] text-white text-[13px] font-bold shadow-[0_4px_14px_rgba(255,107,53,0.4)] active:scale-95 transition-all"
+            className="flex items-center justify-center gap-2 py-2.5 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#e5521d] border border-white/25 text-white text-[13px] font-bold shadow-[0_6px_18px_rgba(255,107,53,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] active:scale-95 transition-all"
           >
             <Download className="w-4 h-4" />
             Download PNG
