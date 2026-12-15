@@ -83,6 +83,15 @@ function compressAvatarImage(file: File): Promise<string> {
   });
 }
 
+const IOS_DOCK_CARD =
+  'rounded-[26px] bg-[#1a1a22]/70 backdrop-blur-2xl border border-white/[0.14] shadow-[0_10px_28px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.12)]';
+const IOS_DOCK_PILL =
+  'rounded-full bg-[#1a1a22]/80 backdrop-blur-2xl border border-white/[0.16] shadow-[0_8px_24px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.16)]';
+const IOS_DOCK_ICON_BTN =
+  'w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center active:scale-95 transition-all shrink-0';
+const IOS_DOCK_INPUT =
+  'w-full bg-black/35 backdrop-blur-xl border border-white/[0.14] rounded-2xl px-4 py-2.5 text-[14px] text-white placeholder:text-white/35 focus:outline-none focus:border-[#FF6B35]/75 focus:bg-black/45 transition-all';
+
 interface ToggleRowProps {
   label: string;
   description?: string;
@@ -95,7 +104,7 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ label, description, checked, onCh
     <div className="min-w-0">
       <p className="text-[14px] font-medium text-white leading-snug">{label}</p>
       {description && (
-        <p className="text-[12px] text-[#A0A0A0] leading-snug mt-0.5">{description}</p>
+        <p className="text-[12px] text-white/55 leading-snug mt-0.5">{description}</p>
       )}
     </div>
     <button
@@ -103,13 +112,15 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ label, description, checked, onCh
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`w-11 h-6 rounded-full p-0.5 shrink-0 transition-colors duration-200 ${
-        checked ? 'bg-[#FF6B35]' : 'bg-[#2E2E32]'
+      className={`w-11 h-6 rounded-full p-0.5 shrink-0 transition-all duration-200 border ${
+        checked
+          ? 'bg-[#FF6B35] border-white/25 shadow-[0_0_14px_rgba(255,107,53,0.45)]'
+          : 'bg-white/[0.1] border-white/[0.14]'
       }`}
     >
       <div
         className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-          checked ? 'translate-x-5' : 'translate-x-0'
+          checked ? 'translate-x-[18px]' : 'translate-x-0'
         }`}
       />
     </button>
@@ -260,131 +271,134 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
       onClick={closeDrawer}
-      className="fixed inset-0 z-[65] bg-black/75 backdrop-blur-[2px] flex justify-center"
+      className="fixed inset-0 z-[65] bg-black/70 backdrop-blur-md flex justify-center"
     >
-      <div className="w-full max-w-md h-full flex justify-start">
+      <div className="w-full max-w-md h-full flex justify-start p-2.5">
         <motion.aside
-          initial={{ x: '-100%' }}
-          animate={{ x: 0 }}
-          exit={{ x: '-100%' }}
-          transition={{ type: 'spring', stiffness: 360, damping: 36 }}
+          initial={{ x: '-105%', opacity: 0.85 }}
+          animate={{ x: 0, opacity: 1 }}
+          exit={{ x: '-105%', opacity: 0.85 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 34 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-[88%] max-w-[368px] h-full bg-[#121214] border-r border-white/[0.08] flex flex-col shadow-2xl overflow-hidden"
+          className="relative w-[92%] max-w-[376px] h-full rounded-[32px] bg-[#111116]/82 backdrop-blur-2xl border border-white/[0.16] flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-hidden"
         >
+          {/* Ambient Glow Layer inside iOS Glass Drawer */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 -left-12 w-56 h-56 rounded-full bg-[#FF6B35]/22 blur-[70px] orb-a"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-12 -right-14 w-48 h-48 rounded-full bg-[#FF6B35]/12 blur-[70px] orb-b"
+          />
+
           {/* ================= MAIN MENU VIEW ================= */}
           {view === 'menu' && (
             <>
-              {/* Account Header with Living Warm Orange Aura + Quick Stats */}
-              <div className="relative px-4 pt-5 pb-4 border-b border-white/[0.06] overflow-hidden shrink-0">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-12 -left-10 w-44 h-44 rounded-full bg-[#FF6B35]/25 blur-[55px] orb-a"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-10 -right-10 w-36 h-36 rounded-full bg-[#FF6B35]/15 blur-[50px] orb-b"
-                />
-
-                <div className="relative z-10 flex items-start justify-between gap-3">
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => setView('profile')}
-                    className="flex items-center gap-3.5 text-left group flex-1 min-w-0"
-                  >
-                    <div className="relative shrink-0">
-                      <img
-                        src={userProfile.avatarUrl}
-                        alt={userProfile.displayName}
-                        className="w-14 h-14 rounded-full object-cover ring-2 ring-[#FF6B35]/75 shadow-[0_4px_16px_rgba(255,107,53,0.3)] group-hover:scale-105 transition-transform duration-300"
-                      />
-                      {privateSession ? (
-                        <span
-                          title="Private Session Active"
-                          className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#FF6B35] text-white flex items-center justify-center ring-2 ring-[#121214]"
-                        >
-                          <EyeOff className="w-3 h-3" />
+              {/* Account Header inside Floating iOS Glass Dock */}
+              <div className="relative z-10 px-3.5 pt-3.5 pb-2 shrink-0 space-y-2.5">
+                <div className={`${IOS_DOCK_CARD} p-3.5`}>
+                  <div className="flex items-start justify-between gap-2.5">
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => setView('profile')}
+                      className="flex items-center gap-3 text-left group flex-1 min-w-0"
+                    >
+                      <div className="relative shrink-0">
+                        <img
+                          src={userProfile.avatarUrl}
+                          alt={userProfile.displayName}
+                          className="w-13 h-13 w-[52px] h-[52px] rounded-full object-cover ring-2 ring-[#FF6B35]/80 shadow-[0_4px_18px_rgba(255,107,53,0.35)] group-hover:scale-105 transition-transform duration-300"
+                        />
+                        {privateSession ? (
+                          <span
+                            title="Private Session Active"
+                            className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#FF6B35] text-white flex items-center justify-center ring-2 ring-[#16161c]"
+                          >
+                            <EyeOff className="w-3 h-3" />
+                          </span>
+                        ) : (
+                          <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-[#16161c]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-display text-[17px] font-extrabold text-white truncate leading-tight">
+                          {userProfile.displayName}
+                        </p>
+                        <p className="text-[11.5px] text-white/55 truncate mt-0.5">
+                          {authUser ? authUser.email : `${userProfile.handle} • Mode Lokal`}
+                        </p>
+                        <span className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[#FF6B35] mt-1 group-hover:translate-x-0.5 transition-transform">
+                          Lihat &amp; edit profil <ChevronRight className="w-3.5 h-3.5" />
                         </span>
-                      ) : (
-                        <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-[#121214]" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[17px] font-extrabold text-white truncate leading-tight">
-                        {userProfile.displayName}
-                      </p>
-                      <p className="text-[12px] text-[#A0A0A0] truncate mt-0.5">
-                        {authUser ? authUser.email : `${userProfile.handle} • Mode Lokal`}
-                      </p>
-                      <span className="inline-flex items-center gap-0.5 text-[12px] font-bold text-[#FF6B35] mt-1 group-hover:translate-x-0.5 transition-transform">
-                        Lihat &amp; edit profil <ChevronRight className="w-3.5 h-3.5" />
-                      </span>
-                    </div>
-                  </motion.button>
+                      </div>
+                    </motion.button>
 
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.88 }}
-                    aria-label="Close profile menu"
-                    onClick={closeDrawer}
-                    className="w-9 h-9 rounded-full bg-[#1C1C1E] border border-white/[0.08] text-[#A0A0A0] hover:text-white flex items-center justify-center transition-colors shrink-0"
-                  >
-                    <X className="w-4 h-4" />
-                  </motion.button>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.88 }}
+                      aria-label="Close profile menu"
+                      onClick={closeDrawer}
+                      className={`${IOS_DOCK_ICON_BTN} text-white/70 hover:text-white`}
+                    >
+                      <X className="w-4 h-4" />
+                    </motion.button>
+                  </div>
+
+                  {/* Unified iOS Dock Stats Capsule */}
+                  <div className="grid grid-cols-3 gap-1 mt-3.5 p-1 rounded-full bg-black/30 border border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => {
+                        closeDrawer();
+                        onOpenPlaylist('liked-songs');
+                      }}
+                      className="rounded-full hover:bg-white/[0.08] py-1.5 px-2 text-center transition-colors"
+                    >
+                      <p className="font-display text-[15px] font-extrabold text-white leading-none tabular-nums">
+                        {likedTrackIds.length}
+                      </p>
+                      <p className="text-[10px] font-semibold text-white/55 mt-0.5">Favorites</p>
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => setView('recents')}
+                      className="rounded-full hover:bg-white/[0.08] py-1.5 px-2 text-center transition-colors"
+                    >
+                      <p className="font-display text-[15px] font-extrabold text-white leading-none tabular-nums">
+                        {totalStreams}
+                      </p>
+                      <p className="text-[10px] font-semibold text-white/55 mt-0.5">Diputar</p>
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => setView('profile')}
+                      className="rounded-full hover:bg-white/[0.08] py-1.5 px-2 text-center transition-colors"
+                    >
+                      <p className="font-display text-[15px] font-extrabold text-[#FF6B35] leading-none tabular-nums">
+                        {publicPlaylists.length + customPlaylists.length}
+                      </p>
+                      <p className="text-[10px] font-semibold text-white/55 mt-0.5">Playlist</p>
+                    </motion.button>
+                  </div>
                 </div>
 
-                {/* Interactive Quick Stats Pill Strip */}
-                <div className="relative z-10 grid grid-cols-3 gap-2 mt-4">
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.94 }}
-                    onClick={() => {
-                      closeDrawer();
-                      onOpenPlaylist('liked-songs');
-                    }}
-                    className="rounded-xl bg-[#1C1C1E]/90 border border-white/[0.07] hover:border-[#FF6B35]/40 py-2 px-2 text-center transition-colors"
-                  >
-                    <p className="text-[15px] font-extrabold text-white leading-none tabular-nums">
-                      {likedTrackIds.length}
-                    </p>
-                    <p className="text-[10.5px] font-semibold text-[#A0A0A0] mt-1">Favorites</p>
-                  </motion.button>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.94 }}
-                    onClick={() => setView('recents')}
-                    className="rounded-xl bg-[#1C1C1E]/90 border border-white/[0.07] hover:border-[#FF6B35]/40 py-2 px-2 text-center transition-colors"
-                  >
-                    <p className="text-[15px] font-extrabold text-white leading-none tabular-nums">
-                      {totalStreams}
-                    </p>
-                    <p className="text-[10.5px] font-semibold text-[#A0A0A0] mt-1">Diputar</p>
-                  </motion.button>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.94 }}
-                    onClick={() => setView('profile')}
-                    className="rounded-xl bg-[#1C1C1E]/90 border border-white/[0.07] hover:border-[#FF6B35]/40 py-2 px-2 text-center transition-colors"
-                  >
-                    <p className="text-[15px] font-extrabold text-[#FF6B35] leading-none tabular-nums">
-                      {publicPlaylists.length + customPlaylists.length}
-                    </p>
-                    <p className="text-[10.5px] font-semibold text-[#A0A0A0] mt-1">Playlist</p>
-                  </motion.button>
-                </div>
-
-                {/* Cloud Sync / Account Card */}
+                {/* Cloud Sync / Account Dock Pill */}
                 {authUser ? (
-                  <div className="relative z-10 mt-3 flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#1C1C1E] border border-white/[0.07]">
+                  <div className={`${IOS_DOCK_PILL} flex items-center justify-between px-3.5 py-2`}>
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-7 h-7 rounded-full bg-[#FF6B35]/20 text-[#FF6B35] flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-full bg-[#FF6B35]/20 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0">
                         <Cloud className="w-3.5 h-3.5" />
                       </span>
                       <div className="min-w-0">
                         <p className="text-[12.5px] font-bold text-white truncate">
                           Supabase Cloud Sync
                         </p>
-                        <p className="text-[11px] text-[#A0A0A0]">
+                        <p className="text-[10.5px] text-white/55">
                           {cloudSyncStatus === 'syncing'
                             ? 'Menyinkronkan...'
                             : cloudSyncStatus === 'synced'
@@ -397,7 +411,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       type="button"
                       whileTap={{ scale: 0.92 }}
                       onClick={() => syncNowToCloud()}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FF6B35]/15 text-[#FF6B35] text-[11px] font-bold shrink-0"
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FF6B35]/20 border border-[#FF6B35]/30 text-[#FF6B35] text-[11px] font-bold shrink-0"
                     >
                       <RefreshCw
                         className={`w-3 h-3 ${cloudSyncStatus === 'syncing' ? 'animate-spin' : ''}`}
@@ -413,7 +427,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       setAuthError(null);
                       setView('auth');
                     }}
-                    className="relative overflow-hidden shine-sweep z-10 mt-3 w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B35] to-[#e5521d] text-white shadow-[0_6px_18px_rgba(255,107,53,0.4)]"
+                    className="relative overflow-hidden shine-sweep w-full flex items-center justify-between px-4 py-2.5 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#e5521d] border border-white/25 text-white shadow-[0_8px_24px_rgba(255,107,53,0.45),inset_0_1px_0_rgba(255,255,255,0.3)]"
                   >
                     <div className="flex items-center gap-2">
                       <CloudOff className="w-4 h-4" />
@@ -424,9 +438,9 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                 )}
               </div>
 
-              {/* Grouped Menu Cards with Live Mini-Player Widget & Spring Motion */}
-              <nav className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
-                {/* Live Now Playing Mini-Widget */}
+              {/* Grouped iOS Glass Dock Cards */}
+              <nav className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-3.5 py-2 space-y-2.5">
+                {/* Live Now Playing Floating iOS Mini-Dock Pill */}
                 {hasActiveTrack && currentTrack.id !== 'sona-loading' && (
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
@@ -436,10 +450,10 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       closeDrawer();
                       setIsNowPlayingOpen(true);
                     }}
-                    className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-gradient-to-r from-[#FF6B35]/15 via-[#1C1C1E] to-[#1C1C1E] border border-[#FF6B35]/25 cursor-pointer active:scale-[0.985] transition-transform"
+                    className="flex items-center justify-between gap-2.5 p-2 pr-2.5 rounded-full bg-gradient-to-r from-[#FF6B35]/20 via-[#1a1a22]/80 to-[#1a1a22]/80 backdrop-blur-2xl border border-[#FF6B35]/35 shadow-[0_10px_28px_rgba(255,107,53,0.16),inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer active:scale-[0.985] transition-transform"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#121214] shrink-0">
+                      <div className="relative w-10 h-10 rounded-full overflow-hidden bg-black/50 ring-1 ring-white/20 shrink-0">
                         <img
                           src={currentTrack.coverUrl}
                           alt={currentTrack.title}
@@ -454,13 +468,13 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#FF6B35]">
+                        <p className="text-[9.5px] font-bold uppercase tracking-wider text-[#FF6B35]">
                           {isPlaying ? 'Sedang diputar' : 'Terakhir diputar'}
                         </p>
                         <p className="text-[13px] font-bold text-white truncate leading-tight">
                           {currentTrack.title}
                         </p>
-                        <p className="text-[11px] text-[#A0A0A0] truncate">{currentTrack.artist}</p>
+                        <p className="text-[11px] text-white/55 truncate">{currentTrack.artist}</p>
                       </div>
                     </div>
                     <motion.button
@@ -471,7 +485,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                         e.stopPropagation();
                         togglePlay();
                       }}
-                      className="w-8 h-8 rounded-full bg-[#FF6B35] text-white flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(255,107,53,0.4)]"
+                      className="w-9 h-9 rounded-full bg-[#FF6B35] border border-white/25 text-white flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(255,107,53,0.45)]"
                     >
                       {isPlaying ? (
                         <Pause className="w-3.5 h-3.5 fill-current" />
@@ -487,40 +501,42 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.08 }}
-                  className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] divide-y divide-white/[0.05] overflow-hidden shadow-md"
+                  className={`${IOS_DOCK_CARD} divide-y divide-white/[0.07] overflow-hidden`}
                 >
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.985 }}
                     onClick={() => setView('profile')}
-                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.04] transition-colors text-left"
+                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.06] transition-colors text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg bg-[#FF6B35]/15 text-[#FF6B35] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <span className="w-8 h-8 rounded-full bg-[#FF6B35]/20 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <User className="w-4 h-4" />
                       </span>
                       <span className="text-[14px] font-semibold text-white">Profil &amp; Statistik</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#666666] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-white/35 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
                   </motion.button>
 
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.985 }}
                     onClick={() => setView('recents')}
-                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.04] transition-colors text-left"
+                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.06] transition-colors text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg bg-white/[0.06] group-hover:bg-[#FF6B35]/15 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
+                      <span className="w-8 h-8 rounded-full bg-white/[0.08] border border-white/[0.1] group-hover:bg-[#FF6B35]/20 group-hover:border-[#FF6B35]/30 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
                         <Clock className="w-4 h-4" />
                       </span>
                       <span className="text-[14px] font-semibold text-white">Riwayat putar</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {playHistory.length > 0 && (
-                        <span className="text-[11.5px] text-[#A0A0A0]">{playHistory.length} lagu</span>
+                        <span className="text-[11px] font-medium text-white/55 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
+                          {playHistory.length} lagu
+                        </span>
                       )}
-                      <ChevronRight className="w-4 h-4 text-[#666666] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                      <ChevronRight className="w-4 h-4 text-white/35 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
                     </div>
                   </motion.button>
 
@@ -528,15 +544,15 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                     type="button"
                     whileTap={{ scale: 0.985 }}
                     onClick={() => setView('whats-new')}
-                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.04] transition-colors text-left"
+                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.06] transition-colors text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg bg-white/[0.06] group-hover:bg-[#FF6B35]/15 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
+                      <span className="w-8 h-8 rounded-full bg-white/[0.08] border border-white/[0.1] group-hover:bg-[#FF6B35]/20 group-hover:border-[#FF6B35]/30 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
                         <Zap className="w-4 h-4" />
                       </span>
                       <span className="text-[14px] font-semibold text-white">Yang baru</span>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FF6B35] text-[11px] font-bold text-white shadow-[0_2px_8px_rgba(255,107,53,0.45)]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FF6B35] border border-white/25 text-[11px] font-bold text-white shadow-[0_2px_10px_rgba(255,107,53,0.45)]">
                       <span className="live-dot w-1.5 h-1.5 rounded-full bg-white" />3
                     </span>
                   </motion.button>
@@ -548,15 +564,17 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       closeDrawer();
                       onOpenPlaylist('liked-songs');
                     }}
-                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.04] transition-colors text-left"
+                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.06] transition-colors text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg bg-white/[0.06] group-hover:bg-[#FF6B35]/15 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
+                      <span className="w-8 h-8 rounded-full bg-white/[0.08] border border-white/[0.1] group-hover:bg-[#FF6B35]/20 group-hover:border-[#FF6B35]/30 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
                         <Download className="w-4 h-4" />
                       </span>
                       <span className="text-[14px] font-semibold text-white">Unduhan</span>
                     </div>
-                    <span className="text-[12px] text-[#A0A0A0]">{downloadedCount} tersimpan</span>
+                    <span className="text-[11px] font-medium text-white/55 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
+                      {downloadedCount} tersimpan
+                    </span>
                   </motion.button>
                 </motion.div>
 
@@ -565,7 +583,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.14 }}
-                  className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] divide-y divide-white/[0.05] overflow-hidden shadow-md"
+                  className={`${IOS_DOCK_CARD} divide-y divide-white/[0.07] overflow-hidden`}
                 >
                   <motion.button
                     type="button"
@@ -574,37 +592,37 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       closeDrawer();
                       setIsEffectsOpen(true);
                     }}
-                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.04] transition-colors text-left"
+                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.06] transition-colors text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg bg-[#FF6B35]/15 text-[#FF6B35] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <span className="w-8 h-8 rounded-full bg-[#FF6B35]/20 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <Sliders className="w-4 h-4" />
                       </span>
                       <div>
                         <p className="text-[14px] font-semibold text-white">Equalizer &amp; Audio</p>
-                        <p className="text-[11.5px] text-[#A0A0A0]">
+                        <p className="text-[11.5px] text-white/55">
                           5-Band EQ • <span className="text-[#FF6B35] font-semibold">{audioEffects.eqPreset}</span>
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#666666] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-white/35 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
                   </motion.button>
 
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.985 }}
                     onClick={() => setView('settings')}
-                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.04] transition-colors text-left"
+                    className="group w-full flex items-center justify-between px-3.5 py-3 hover:bg-white/[0.06] transition-colors text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg bg-white/[0.06] group-hover:bg-[#FF6B35]/15 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
+                      <span className="w-8 h-8 rounded-full bg-white/[0.08] border border-white/[0.1] group-hover:bg-[#FF6B35]/20 group-hover:border-[#FF6B35]/30 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
                         <Settings className="w-4 h-4" />
                       </span>
                       <span className="text-[14px] font-semibold text-white">
                         Pengaturan &amp; privasi
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#666666] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-white/35 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
                   </motion.button>
                 </motion.div>
 
@@ -613,7 +631,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] divide-y divide-white/[0.05] overflow-hidden shadow-md"
+                  className={`${IOS_DOCK_CARD} divide-y divide-white/[0.07] overflow-hidden`}
                 >
                   <div className="px-3.5 py-0.5">
                     <ToggleRow
@@ -627,9 +645,9 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                     type="button"
                     whileTap={{ scale: 0.985 }}
                     onClick={() => showToast(`Akun aktif: ${userProfile.handle}`)}
-                    className="group w-full flex items-center gap-3 px-3.5 py-3 hover:bg-white/[0.04] transition-colors text-left"
+                    className="group w-full flex items-center gap-3 px-3.5 py-3 hover:bg-white/[0.06] transition-colors text-left"
                   >
-                    <span className="w-8 h-8 rounded-lg bg-white/[0.06] group-hover:bg-[#FF6B35]/15 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
+                    <span className="w-8 h-8 rounded-full bg-white/[0.08] border border-white/[0.1] group-hover:bg-[#FF6B35]/20 group-hover:border-[#FF6B35]/30 group-hover:text-[#FF6B35] text-white/90 flex items-center justify-center shrink-0 transition-colors">
                       <UserPlus className="w-4 h-4" />
                     </span>
                     <span className="text-[14px] font-semibold text-white">Ganti akun</span>
@@ -637,69 +655,73 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                 </motion.div>
               </nav>
 
-              {/* Footer */}
-              <div className="px-4 pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))] bg-[#161618] border-t border-white/[0.06] flex items-center justify-between">
-                <span className="text-[11px] text-[#7A7A82] font-medium">sona Music v2.4.0</span>
-                {authUser ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      signOutAccount();
-                    }}
-                    className="flex items-center gap-1.5 text-[12px] font-bold text-[#FF6B35] hover:text-white transition-colors"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    Keluar
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthError(null);
-                      setView('auth');
-                    }}
-                    className="flex items-center gap-1.5 text-[12px] font-bold text-[#FF6B35] hover:text-white transition-colors"
-                  >
-                    <Crown className="w-3.5 h-3.5" />
-                    Masuk
-                  </button>
-                )}
+              {/* Floating iOS Dock Footer Pill */}
+              <div className="relative z-10 px-3.5 pt-1.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] shrink-0">
+                <div className={`${IOS_DOCK_PILL} h-[46px] px-4 flex items-center justify-between`}>
+                  <span className="text-[11px] text-white/50 font-medium">sona Music v2.4.0</span>
+                  {authUser ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        signOutAccount();
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[12px] font-bold text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white transition-all"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      Keluar
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthError(null);
+                        setView('auth');
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[12px] font-bold text-[#FF6B35] hover:bg-[#FF6B35] hover:text-white transition-all"
+                    >
+                      <Crown className="w-3.5 h-3.5" />
+                      Masuk
+                    </button>
+                  )}
+                </div>
               </div>
             </>
           )}
 
           {/* ================= AUTH LOGIN / SIGNUP SUB-SCREEN ================= */}
           {view === 'auth' && (
-            <div className="flex flex-col h-full">
-              <div className="flex items-center gap-3 px-4 py-3 bg-[#121214] border-b border-white/[0.06] shrink-0">
+            <div className="relative z-10 flex flex-col h-full">
+              <div className={`mx-3 mt-3 mb-1 h-[54px] px-2.5 ${IOS_DOCK_PILL} flex items-center gap-2.5 shrink-0`}>
                 <button
                   type="button"
                   onClick={() => setView('menu')}
-                  className="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#2A2A2E] flex items-center justify-center active:scale-95 transition-all"
+                  className={IOS_DOCK_ICON_BTN}
                 >
                   <ArrowLeft className="w-4 h-4 text-white" />
                 </button>
-                <div>
-                  <h2 className="text-[17px] font-bold text-white">
+                <div className="min-w-0">
+                  <h2 className="text-[16px] font-bold text-white truncate">
                     {authMode === 'login' ? 'Masuk ke sona Cloud' : 'Buat Akun sona'}
                   </h2>
-                  <p className="text-[12px] text-[#A0A0A0]">
+                  <p className="text-[11px] text-white/55 truncate">
                     Sinkronisasi playlist, favorit &amp; EQ antar perangkat
                   </p>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto no-scrollbar p-5">
-                {/* Mode Toggle */}
-                <div className="grid grid-cols-2 p-1 rounded-xl bg-[#1C1C1E] border border-white/[0.06] mb-5">
+              <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+                {/* Mode Toggle iOS Dock Pill */}
+                <div className={`grid grid-cols-2 p-1 ${IOS_DOCK_PILL}`}>
                   <button
                     type="button"
                     onClick={() => {
                       setAuthMode('login');
                       setAuthError(null);
                     }}
-                    className={`py-2 rounded-lg text-[13px] font-bold transition-colors ${
-                      authMode === 'login' ? 'bg-[#FF6B35] text-white' : 'text-[#A0A0A0]'
+                    className={`py-2 rounded-full text-[13px] font-bold transition-all ${
+                      authMode === 'login'
+                        ? 'bg-[#FF6B35] text-white shadow-[0_4px_14px_rgba(255,107,53,0.4)]'
+                        : 'text-white/60 hover:text-white'
                     }`}
                   >
                     Masuk
@@ -710,18 +732,20 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       setAuthMode('signup');
                       setAuthError(null);
                     }}
-                    className={`py-2 rounded-lg text-[13px] font-bold transition-colors ${
-                      authMode === 'signup' ? 'bg-[#FF6B35] text-white' : 'text-[#A0A0A0]'
+                    className={`py-2 rounded-full text-[13px] font-bold transition-all ${
+                      authMode === 'signup'
+                        ? 'bg-[#FF6B35] text-white shadow-[0_4px_14px_rgba(255,107,53,0.4)]'
+                        : 'text-white/60 hover:text-white'
                     }`}
                   >
                     Daftar
                   </button>
                 </div>
 
-                <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+                <form onSubmit={handleAuthSubmit} className={`${IOS_DOCK_CARD} p-4 space-y-3.5`}>
                   {authMode === 'signup' && (
                     <div>
-                      <label className="block text-[12px] font-semibold text-[#A0A0A0] mb-1">
+                      <label className="block text-[12px] font-semibold text-white/60 mb-1.5">
                         Nama tampilan
                       </label>
                       <input
@@ -730,13 +754,13 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                         value={authName}
                         onChange={(e) => setAuthName(e.target.value)}
                         placeholder="Ardi Pratama"
-                        className="w-full bg-[#1C1C1E] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-[#666666] focus:outline-none focus:border-[#FF6B35]"
+                        className={IOS_DOCK_INPUT}
                       />
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#A0A0A0] mb-1">
+                    <label className="block text-[12px] font-semibold text-white/60 mb-1.5">
                       Email
                     </label>
                     <input
@@ -745,12 +769,12 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       value={authEmail}
                       onChange={(e) => setAuthEmail(e.target.value)}
                       placeholder="nama@email.com"
-                      className="w-full bg-[#1C1C1E] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-[#666666] focus:outline-none focus:border-[#FF6B35]"
+                      className={IOS_DOCK_INPUT}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#A0A0A0] mb-1">
+                    <label className="block text-[12px] font-semibold text-white/60 mb-1.5">
                       Kata sandi
                     </label>
                     <input
@@ -760,12 +784,12 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       value={authPassword}
                       onChange={(e) => setAuthPassword(e.target.value)}
                       placeholder="Minimal 6 karakter"
-                      className="w-full bg-[#1C1C1E] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-[#666666] focus:outline-none focus:border-[#FF6B35]"
+                      className={IOS_DOCK_INPUT}
                     />
                   </div>
 
                   {authError && (
-                    <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-[12px] text-red-300">
+                    <div className="p-3 rounded-2xl bg-red-500/15 border border-red-500/30 text-[12px] text-red-300">
                       {authError}
                     </div>
                   )}
@@ -773,15 +797,15 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                   <button
                     type="submit"
                     disabled={authLoading}
-                    className="w-full py-3 rounded-xl bg-[#FF6B35] text-white text-[14px] font-bold flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(255,107,53,0.35)] active:scale-[0.98] transition-transform disabled:opacity-50"
+                    className="w-full py-3 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#e5521d] border border-white/25 text-white text-[14px] font-bold flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(255,107,53,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] active:scale-[0.98] transition-transform disabled:opacity-50"
                   >
                     {authLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                     {authMode === 'login' ? 'Masuk sekarang' : 'Daftar & Sinkronkan'}
                   </button>
                 </form>
 
-                <p className="text-[11px] text-[#7A7A82] text-center mt-5 leading-relaxed">
-                  Terhubung aman ke database cloud <strong className="text-[#A0A0A0]">sona-music</strong>{' '}
+                <p className="text-[11px] text-white/45 text-center leading-relaxed px-2">
+                  Terhubung aman ke database cloud <strong className="text-white/75">sona-music</strong>{' '}
                   (Supabase PostgreSQL + Row Level Security).
                 </p>
               </div>
@@ -790,31 +814,31 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
 
           {/* ================= PROFILE & STATS SUB-SCREEN ================= */}
           {view === 'profile' && (
-            <div className="flex flex-col h-full overflow-y-auto no-scrollbar">
-              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-3 bg-[#121214]/95 backdrop-blur-sm border-b border-white/[0.06]">
-                <div className="flex items-center gap-3">
+            <div className="relative z-10 flex flex-col h-full overflow-y-auto no-scrollbar">
+              <div className={`sticky top-3 z-20 mx-3 mt-3 mb-1 h-[54px] px-2.5 ${IOS_DOCK_PILL} flex items-center justify-between gap-2 shrink-0`}>
+                <div className="flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => setView('menu')}
-                    className="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#2A2A2E] flex items-center justify-center active:scale-95 transition-all"
+                    className={IOS_DOCK_ICON_BTN}
                   >
                     <ArrowLeft className="w-4 h-4 text-white" />
                   </button>
-                  <h2 className="text-[17px] font-bold text-white">Profil &amp; Statistik</h2>
+                  <h2 className="text-[16px] font-bold text-white">Profil &amp; Statistik</h2>
                 </div>
                 <button
                   type="button"
                   onClick={openEditProfile}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FF6B35] text-white text-[12px] font-bold shadow-[0_4px_12px_rgba(255,107,53,0.35)] active:scale-95 transition-transform"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FF6B35] border border-white/25 text-white text-[12px] font-bold shadow-[0_4px_14px_rgba(255,107,53,0.4)] active:scale-95 transition-transform"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   Edit
                 </button>
               </div>
 
-              <div className="p-4 space-y-4">
+              <div className="p-3.5 space-y-3.5">
                 {/* Identity Card */}
-                <div className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] p-4 space-y-4">
+                <div className={`${IOS_DOCK_CARD} p-4 space-y-4`}>
                   <div className="flex items-center gap-3.5">
                     <button
                       type="button"
@@ -825,9 +849,9 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       <img
                         src={userProfile.avatarUrl}
                         alt={userProfile.displayName}
-                        className="w-16 h-16 rounded-full object-cover ring-2 ring-[#FF6B35]/60"
+                        className="w-16 h-16 rounded-full object-cover ring-2 ring-[#FF6B35]/75 shadow-[0_6px_18px_rgba(255,107,53,0.3)]"
                       />
-                      <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#FF6B35] text-white flex items-center justify-center ring-2 ring-[#1C1C1E]">
+                      <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#FF6B35] text-white flex items-center justify-center ring-2 ring-[#16161c]">
                         <Camera className="w-3 h-3" />
                       </span>
                     </button>
@@ -835,48 +859,50 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       <h3 className="text-[19px] font-extrabold text-white truncate">
                         {userProfile.displayName}
                       </h3>
-                      <p className="text-[12px] text-[#A0A0A0] truncate">{userProfile.handle}</p>
+                      <p className="text-[12px] text-white/55 truncate">{userProfile.handle}</p>
                       {userProfile.bio && (
-                        <p className="text-[12px] text-[#CCCCCC] mt-1 line-clamp-2">
+                        <p className="text-[12px] text-white/80 mt-1 line-clamp-2">
                           {userProfile.bio}
                         </p>
                       )}
-                      <p className="text-[12px] text-[#A0A0A0] mt-1">
+                      <p className="text-[12px] text-white/55 mt-1">
                         <strong className="text-white">{followedArtists.length}</strong> artis diikuti
                       </p>
                     </div>
                   </div>
 
-                  {/* 3-Column Live Stats */}
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-xl bg-[#121214] p-3 text-center">
-                      <p className="text-[18px] font-extrabold text-white">
+                  {/* 3-Column Live Stats Capsule */}
+                  <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-full bg-black/30 border border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                    <div className="rounded-full py-2 px-2 text-center">
+                      <p className="font-display text-[17px] font-extrabold text-white leading-none tabular-nums">
                         {likedTrackIds.length}
                       </p>
-                      <p className="text-[11px] text-[#A0A0A0] mt-0.5">Favorites</p>
+                      <p className="text-[10.5px] text-white/55 mt-1">Favorites</p>
                     </div>
-                    <div className="rounded-xl bg-[#121214] p-3 text-center">
-                      <p className="text-[18px] font-extrabold text-white">{totalStreams}</p>
-                      <p className="text-[11px] text-[#A0A0A0] mt-0.5">Total putar</p>
+                    <div className="rounded-full py-2 px-2 text-center">
+                      <p className="font-display text-[17px] font-extrabold text-white leading-none tabular-nums">
+                        {totalStreams}
+                      </p>
+                      <p className="text-[10.5px] text-white/55 mt-1">Total putar</p>
                     </div>
-                    <div className="rounded-xl bg-[#121214] p-3 text-center">
-                      <p className="text-[18px] font-extrabold text-[#FF6B35]">
+                    <div className="rounded-full py-2 px-2 text-center">
+                      <p className="font-display text-[17px] font-extrabold text-[#FF6B35] leading-none tabular-nums">
                         {publicPlaylists.length + customPlaylists.length}
                       </p>
-                      <p className="text-[11px] text-[#A0A0A0] mt-0.5">Playlist</p>
+                      <p className="text-[10.5px] text-white/55 mt-1">Playlist</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Live Listening Recap Card */}
-                <div className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] p-4 border-l-4 border-l-[#FF6B35]">
-                  <p className="text-[11px] uppercase tracking-wider text-[#FF6B35] font-bold">
+                {/* Live Listening Recap Glass Card */}
+                <div className={`${IOS_DOCK_CARD} p-4 bg-gradient-to-br from-[#FF6B35]/15 via-[#1a1a22]/75 to-[#1a1a22]/75 border-[#FF6B35]/30`}>
+                  <p className="text-[10.5px] uppercase tracking-wider text-[#FF6B35] font-bold">
                     Live Listening Recap
                   </p>
-                  <p className="text-[15px] font-bold text-white mt-1">
+                  <p className="font-display text-[16px] font-bold text-white mt-1">
                     Top vibe: {topTrack?.genre ?? 'Electronic'}
                   </p>
-                  <p className="text-[12px] text-[#A0A0A0] mt-0.5">
+                  <p className="text-[12px] text-white/60 mt-0.5">
                     Paling sering diputar: {topTrack?.artist ?? 'sona Music'} •{' '}
                     {topTrackEntry?.[1] ?? 0}×
                   </p>
@@ -884,8 +910,10 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
 
                 {/* Public Playlists */}
                 <div>
-                  <h4 className="text-[14px] font-bold text-white mb-2 px-1">Playlist publik</h4>
-                  <div className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] divide-y divide-white/[0.05] overflow-hidden">
+                  <h4 className="font-display text-[14px] font-bold text-white mb-2 px-1.5">
+                    Playlist publik
+                  </h4>
+                  <div className={`${IOS_DOCK_CARD} divide-y divide-white/[0.07] overflow-hidden`}>
                     {publicPlaylists.map((pl) => (
                       <button
                         key={pl.id}
@@ -894,24 +922,28 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                           closeDrawer();
                           onOpenPlaylist(pl.id);
                         }}
-                        className="w-full flex items-center justify-between gap-3 p-3 hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors text-left"
+                        className="w-full flex items-center justify-between gap-3 p-3 hover:bg-white/[0.06] active:bg-white/[0.1] transition-colors text-left"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <img
-                            src={pl.coverUrl}
-                            alt={pl.title}
-                            className="w-12 h-12 rounded-xl object-cover shrink-0"
-                          />
+                          <div className="w-11 h-11 rounded-2xl overflow-hidden shrink-0 ring-1 ring-white/15">
+                            <img
+                              src={pl.coverUrl}
+                              alt={pl.title}
+                              className={`w-full h-full object-cover ${
+                                pl.coverUrl.includes('i.ytimg.com') ? 'scale-[1.35]' : ''
+                              }`}
+                            />
+                          </div>
                           <div className="min-w-0">
                             <p className="text-[14px] font-semibold text-white truncate">
                               {pl.title}
                             </p>
-                            <p className="text-[12px] text-[#A0A0A0] truncate">
+                            <p className="text-[12px] text-white/55 truncate">
                               {pl.saves} • {pl.durationLabel}
                             </p>
                           </div>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-[#666666] shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
                       </button>
                     ))}
                   </div>
@@ -922,89 +954,93 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
 
           {/* ================= EDIT PROFILE SUB-SCREEN ================= */}
           {view === 'edit-profile' && (
-            <div className="flex flex-col h-full overflow-y-auto no-scrollbar">
-              <div className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-[#121214]/95 backdrop-blur-sm border-b border-white/[0.06]">
+            <div className="relative z-10 flex flex-col h-full overflow-y-auto no-scrollbar">
+              <div className={`sticky top-3 z-20 mx-3 mt-3 mb-1 h-[54px] px-2.5 ${IOS_DOCK_PILL} flex items-center gap-2.5 shrink-0`}>
                 <button
                   type="button"
                   onClick={() => setView('profile')}
-                  className="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#2A2A2E] flex items-center justify-center active:scale-95 transition-all"
+                  className={IOS_DOCK_ICON_BTN}
                 >
                   <ArrowLeft className="w-4 h-4 text-white" />
                 </button>
-                <div>
-                  <h2 className="text-[17px] font-bold text-white">Edit Profil</h2>
-                  <p className="text-[12px] text-[#A0A0A0]">Ubah foto, nama, username &amp; bio</p>
+                <div className="min-w-0">
+                  <h2 className="text-[16px] font-bold text-white truncate">Edit Profil</h2>
+                  <p className="text-[11px] text-white/55 truncate">Ubah foto, nama, username &amp; bio</p>
                 </div>
               </div>
 
-              <form onSubmit={handleSaveProfile} className="p-4 space-y-5">
-                {/* Avatar Upload + Preview */}
-                <div className="flex flex-col items-center gap-3">
-                  <input
-                    ref={avatarInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleAvatarFileChange}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => avatarInputRef.current?.click()}
-                    className="relative group active:scale-95 transition-transform"
-                  >
-                    <img
-                      src={editAvatar}
-                      alt="Preview avatar"
-                      className="w-24 h-24 rounded-full object-cover ring-2 ring-[#FF6B35]"
+              <form onSubmit={handleSaveProfile} className="p-3.5 space-y-3.5">
+                {/* Avatar Upload + Presets inside iOS Glass Card */}
+                <div className={`${IOS_DOCK_CARD} p-4 space-y-4`}>
+                  <div className="flex flex-col items-center gap-2.5">
+                    <input
+                      ref={avatarInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleAvatarFileChange}
                     />
-                    <span className="absolute inset-0 rounded-full bg-black/45 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Camera className="w-5 h-5 text-white" />
-                      <span className="text-[10px] font-bold text-white mt-0.5">Ubah</span>
-                    </span>
-                    <span className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#FF6B35] text-white flex items-center justify-center ring-2 ring-[#121214] shadow-md">
-                      <Camera className="w-4 h-4" />
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => avatarInputRef.current?.click()}
-                    className="text-[12.5px] font-bold text-[#FF6B35] hover:underline"
-                  >
-                    Upload foto dari perangkat
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="relative group active:scale-95 transition-transform"
+                    >
+                      <img
+                        src={editAvatar}
+                        alt="Preview avatar"
+                        className="w-24 h-24 rounded-full object-cover ring-2 ring-[#FF6B35] shadow-[0_8px_24px_rgba(255,107,53,0.35)]"
+                      />
+                      <span className="absolute inset-0 rounded-full bg-black/45 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Camera className="w-5 h-5 text-white" />
+                        <span className="text-[10px] font-bold text-white mt-0.5">Ubah</span>
+                      </span>
+                      <span className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#FF6B35] text-white flex items-center justify-center ring-2 ring-[#16161c] shadow-md">
+                        <Camera className="w-4 h-4" />
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="px-3.5 py-1 rounded-full bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[12px] font-bold text-[#FF6B35] hover:bg-[#FF6B35]/25 transition-colors"
+                    >
+                      Upload foto dari perangkat
+                    </button>
+                  </div>
 
-                {/* Preset Avatars */}
-                <div className="space-y-2">
-                  <p className="text-[12px] font-semibold text-[#A0A0A0]">Atau pilih avatar preset</p>
-                  <div className="grid grid-cols-6 gap-2">
-                    {AVATAR_PRESETS.map((url, idx) => {
-                      const active = editAvatar === url;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setEditAvatar(url)}
-                          className={`relative aspect-square rounded-full overflow-hidden transition-transform active:scale-90 ${
-                            active ? 'ring-2 ring-[#FF6B35] scale-105' : 'opacity-75 hover:opacity-100'
-                          }`}
-                        >
-                          <img src={url} alt={`Avatar ${idx + 1}`} className="w-full h-full object-cover" />
-                          {active && (
-                            <span className="absolute inset-0 bg-black/35 flex items-center justify-center">
-                              <Check className="w-4 h-4 text-white" />
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+                  {/* Preset Avatars Dock */}
+                  <div className="space-y-2">
+                    <p className="text-[11.5px] font-semibold text-white/55 text-center">
+                      Atau pilih avatar preset
+                    </p>
+                    <div className="grid grid-cols-6 gap-2 p-2 rounded-full bg-black/30 border border-white/[0.1]">
+                      {AVATAR_PRESETS.map((url, idx) => {
+                        const active = editAvatar === url;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setEditAvatar(url)}
+                            className={`relative aspect-square rounded-full overflow-hidden transition-transform active:scale-90 ${
+                              active ? 'ring-2 ring-[#FF6B35] scale-105' : 'opacity-75 hover:opacity-100'
+                            }`}
+                          >
+                            <img src={url} alt={`Avatar ${idx + 1}`} className="w-full h-full object-cover" />
+                            {active && (
+                              <span className="absolute inset-0 bg-black/35 flex items-center justify-center">
+                                <Check className="w-4 h-4 text-white" />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
                 {/* Form Fields */}
-                <div className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] p-4 space-y-3.5">
+                <div className={`${IOS_DOCK_CARD} p-4 space-y-3.5`}>
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#A0A0A0] mb-1.5">
+                    <label className="block text-[12px] font-semibold text-white/60 mb-1.5">
                       Nama tampilan
                     </label>
                     <input
@@ -1014,12 +1050,12 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                       placeholder="Nama kamu"
-                      className="w-full bg-[#121214] border border-white/10 rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-[#666] focus:outline-none focus:border-[#FF6B35]"
+                      className={IOS_DOCK_INPUT}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#A0A0A0] mb-1.5">
+                    <label className="block text-[12px] font-semibold text-white/60 mb-1.5">
                       Username
                     </label>
                     <input
@@ -1029,12 +1065,12 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       value={editHandle}
                       onChange={(e) => setEditHandle(e.target.value)}
                       placeholder="@username"
-                      className="w-full bg-[#121214] border border-white/10 rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder:text-[#666] focus:outline-none focus:border-[#FF6B35]"
+                      className={IOS_DOCK_INPUT}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[12px] font-semibold text-[#A0A0A0] mb-1.5">
+                    <label className="block text-[12px] font-semibold text-white/60 mb-1.5">
                       Bio singkat
                     </label>
                     <textarea
@@ -1043,27 +1079,27 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       value={editBio}
                       onChange={(e) => setEditBio(e.target.value)}
                       placeholder="Ceritakan selera musikmu..."
-                      className="w-full bg-[#121214] border border-white/10 rounded-xl px-3.5 py-2.5 text-[13.5px] text-white placeholder:text-[#666] focus:outline-none focus:border-[#FF6B35] resize-none"
+                      className={`${IOS_DOCK_INPUT} resize-none text-[13.5px]`}
                     />
-                    <p className="text-[11px] text-[#7A7A82] text-right mt-1">
+                    <p className="text-[11px] text-white/45 text-right mt-1">
                       {editBio.length}/100
                     </p>
                   </div>
                 </div>
 
-                {/* Save Button */}
-                <div className="flex items-center gap-2.5 pt-1">
+                {/* Save & Cancel Floating Pill Buttons */}
+                <div className="flex items-center gap-2.5 pt-1 pb-4">
                   <button
                     type="button"
                     onClick={() => setView('profile')}
-                    className="flex-1 py-3 rounded-xl bg-[#1C1C1E] border border-white/[0.08] text-[14px] font-semibold text-white active:scale-[0.98] transition-transform"
+                    className={`flex-1 py-3 ${IOS_DOCK_PILL} text-[14px] font-semibold text-white/85 hover:text-white active:scale-[0.98] transition-all`}
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="flex-1 py-3 rounded-xl bg-[#FF6B35] text-white text-[14px] font-bold flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(255,107,53,0.35)] active:scale-[0.98] transition-transform disabled:opacity-50"
+                    className="flex-1 py-3 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#e5521d] border border-white/25 text-white text-[14px] font-bold flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(255,107,53,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] active:scale-[0.98] transition-transform disabled:opacity-50"
                   >
                     {savingProfile && <Loader2 className="w-4 h-4 animate-spin" />}
                     Simpan
@@ -1075,41 +1111,45 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
 
           {/* ================= WHAT'S NEW SUB-SCREEN ================= */}
           {view === 'whats-new' && (
-            <div className="flex flex-col h-full">
-              <div className="flex items-center gap-3 px-4 py-3 bg-[#121214] border-b border-white/[0.06] shrink-0">
+            <div className="relative z-10 flex flex-col h-full">
+              <div className={`mx-3 mt-3 mb-1 h-[54px] px-2.5 ${IOS_DOCK_PILL} flex items-center gap-2.5 shrink-0`}>
                 <button
                   type="button"
                   onClick={() => setView('menu')}
-                  className="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#2A2A2E] flex items-center justify-center active:scale-95 transition-all"
+                  className={IOS_DOCK_ICON_BTN}
                 >
                   <ArrowLeft className="w-4 h-4 text-white" />
                 </button>
-                <div>
-                  <h2 className="text-[17px] font-bold text-white">Yang baru</h2>
-                  <p className="text-[12px] text-[#A0A0A0]">Rilis terbaru dari artis favoritmu</p>
+                <div className="min-w-0">
+                  <h2 className="text-[16px] font-bold text-white truncate">Yang baru</h2>
+                  <p className="text-[11px] text-white/55 truncate">Rilis terbaru dari artis favoritmu</p>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2.5">
+              <div className="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-2.5">
                 {liveCatalog.slice(0, 6).map((track, idx) => (
                   <div
                     key={track.id}
-                    className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#1C1C1E] border border-white/[0.06]"
+                    className={`flex items-center justify-between gap-3 p-2.5 pr-3 rounded-[24px] bg-[#1a1a22]/70 backdrop-blur-2xl border border-white/[0.14] shadow-[0_8px_22px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.12)]`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={track.coverUrl}
-                        alt={track.title}
-                        className="w-12 h-12 rounded-xl object-cover shrink-0"
-                      />
+                      <div className="w-12 h-12 rounded-2xl overflow-hidden shrink-0 ring-1 ring-white/15">
+                        <img
+                          src={track.coverUrl}
+                          alt={track.title}
+                          className={`w-full h-full object-cover ${
+                            track.coverUrl.includes('i.ytimg.com') ? 'scale-[1.35]' : ''
+                          }`}
+                        />
+                      </div>
                       <div className="min-w-0">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF6B35]">
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#FF6B35]">
                           <Sparkles className="w-3 h-3" /> {idx === 0 ? 'Hari ini' : `${idx + 1}h lalu`}
                         </span>
                         <p className="text-[14px] font-semibold text-white truncate">
                           {track.title}
                         </p>
-                        <p className="text-[12px] text-[#A0A0A0] truncate">{track.artist}</p>
+                        <p className="text-[12px] text-white/55 truncate">{track.artist}</p>
                       </div>
                     </div>
                     <button
@@ -1119,7 +1159,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                         playTrack(track, "What's new");
                         closeDrawer();
                       }}
-                      className="w-10 h-10 rounded-full bg-[#FF6B35] text-white flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(255,107,53,0.4)] active:scale-95 transition-transform"
+                      className="w-10 h-10 rounded-full bg-[#FF6B35] border border-white/25 text-white flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(255,107,53,0.45)] active:scale-95 transition-transform"
                     >
                       <Play className="w-4 h-4 fill-current ml-0.5" />
                     </button>
@@ -1131,23 +1171,23 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
 
           {/* ================= HISTORY SUB-SCREEN ================= */}
           {view === 'recents' && (
-            <div className="flex flex-col h-full">
-              <div className="flex items-center gap-3 px-4 py-3 bg-[#121214] border-b border-white/[0.06] shrink-0">
+            <div className="relative z-10 flex flex-col h-full">
+              <div className={`mx-3 mt-3 mb-1 h-[54px] px-2.5 ${IOS_DOCK_PILL} flex items-center gap-2.5 shrink-0`}>
                 <button
                   type="button"
                   onClick={() => setView('menu')}
-                  className="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#2A2A2E] flex items-center justify-center active:scale-95 transition-all"
+                  className={IOS_DOCK_ICON_BTN}
                 >
                   <ArrowLeft className="w-4 h-4 text-white" />
                 </button>
-                <div>
-                  <h2 className="text-[17px] font-bold text-white">Riwayat putar</h2>
-                  <p className="text-[12px] text-[#A0A0A0]">Lagu yang baru saja diputar</p>
+                <div className="min-w-0">
+                  <h2 className="text-[16px] font-bold text-white truncate">Riwayat putar</h2>
+                  <p className="text-[11px] text-white/55 truncate">Lagu yang baru saja diputar</p>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto no-scrollbar p-4">
-                <div className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] divide-y divide-white/[0.05] overflow-hidden">
+              <div className="flex-1 overflow-y-auto no-scrollbar p-3.5">
+                <div className={`${IOS_DOCK_CARD} divide-y divide-white/[0.07] overflow-hidden`}>
                   {(historyTracks.length > 0 ? historyTracks : liveCatalog.slice(0, 6)).map((track) => (
                     <button
                       key={track.id}
@@ -1156,24 +1196,28 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                         playTrack(track, 'History');
                         closeDrawer();
                       }}
-                      className="w-full flex items-center justify-between gap-3 p-3 hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors text-left"
+                      className="w-full flex items-center justify-between gap-3 p-3 hover:bg-white/[0.06] active:bg-white/[0.1] transition-colors text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <img
-                          src={track.coverUrl}
-                          alt={track.title}
-                          className="w-11 h-11 rounded-xl object-cover shrink-0"
-                        />
+                        <div className="w-11 h-11 rounded-2xl overflow-hidden shrink-0 ring-1 ring-white/15">
+                          <img
+                            src={track.coverUrl}
+                            alt={track.title}
+                            className={`w-full h-full object-cover ${
+                              track.coverUrl.includes('i.ytimg.com') ? 'scale-[1.35]' : ''
+                            }`}
+                          />
+                        </div>
                         <div className="min-w-0">
                           <p className="text-[14px] font-semibold text-white truncate">
                             {track.title}
                           </p>
-                          <p className="text-[12px] text-[#A0A0A0] truncate">
+                          <p className="text-[12px] text-white/55 truncate">
                             {track.artist} • {track.album}
                           </p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-bold text-[#FF6B35] tabular-nums shrink-0">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[11px] font-bold text-[#FF6B35] tabular-nums shrink-0">
                         {playCounts[track.id] ?? 1}×
                       </span>
                     </button>
@@ -1185,21 +1229,21 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
 
           {/* ================= SETTINGS & PRIVACY SUB-SCREEN ================= */}
           {view === 'settings' && (
-            <div className="flex flex-col h-full">
-              <div className="flex items-center gap-3 px-4 py-3 bg-[#121214] border-b border-white/[0.06] shrink-0">
+            <div className="relative z-10 flex flex-col h-full">
+              <div className={`mx-3 mt-3 mb-1 h-[54px] px-2.5 ${IOS_DOCK_PILL} flex items-center gap-2.5 shrink-0`}>
                 <button
                   type="button"
                   onClick={() => setView('menu')}
-                  className="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#2A2A2E] flex items-center justify-center active:scale-95 transition-all"
+                  className={IOS_DOCK_ICON_BTN}
                 >
                   <ArrowLeft className="w-4 h-4 text-white" />
                 </button>
-                <h2 className="text-[17px] font-bold text-white">Pengaturan &amp; privasi</h2>
+                <h2 className="text-[16px] font-bold text-white">Pengaturan &amp; privasi</h2>
               </div>
 
-              <div className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 pb-8">
+              <div className="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3.5 pb-8">
                 {/* Playback & Audio */}
-                <section className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] p-4">
+                <section className={`${IOS_DOCK_CARD} p-4`}>
                   <div className="flex items-center gap-2 text-[#FF6B35] mb-2">
                     <Volume2 className="w-4 h-4" />
                     <h3 className="text-[12px] font-bold uppercase tracking-wider">
@@ -1220,10 +1264,10 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                               setStreamingQuality(q);
                               showToast(`Kualitas audio: ${q}`);
                             }}
-                            className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
+                            className={`px-3 py-1.5 rounded-full text-[12px] font-semibold border transition-all ${
                               streamingQuality === q
-                                ? 'bg-[#FF6B35] text-white'
-                                : 'bg-[#121214] text-[#A0A0A0] hover:text-white'
+                                ? 'bg-[#FF6B35] border-white/25 text-white shadow-[0_4px_12px_rgba(255,107,53,0.4)]'
+                                : 'bg-white/[0.06] border-white/[0.1] text-white/65 hover:text-white'
                             }`}
                           >
                             {q}
@@ -1240,15 +1284,17 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       closeDrawer();
                       setIsEffectsOpen(true);
                     }}
-                    className="w-full flex items-center justify-between py-3 border-y border-white/[0.05] mt-1 text-left hover:opacity-90"
+                    className="w-full flex items-center justify-between py-3 border-y border-white/[0.07] mt-1 text-left hover:opacity-90"
                   >
                     <div className="flex items-center gap-3">
-                      <Headphones className="w-4 h-4 text-[#FF6B35]" />
+                      <span className="w-8 h-8 rounded-full bg-[#FF6B35]/20 border border-[#FF6B35]/30 flex items-center justify-center shrink-0">
+                        <Headphones className="w-4 h-4 text-[#FF6B35]" />
+                      </span>
                       <div>
                         <p className="text-[14px] font-medium text-white">
                           Equalizer &amp; Crossfade
                         </p>
-                        <p className="text-[12px] text-[#A0A0A0]">
+                        <p className="text-[12px] text-white/55">
                           {audioEffects.eqPreset} • Crossfade{' '}
                           {audioEffects.crossfadeEnabled
                             ? `${audioEffects.crossfadeDuration}s`
@@ -1256,7 +1302,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#666666]" />
+                    <ChevronRight className="w-4 h-4 text-white/35" />
                   </button>
 
                   <ToggleRow
@@ -1286,7 +1332,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                 </section>
 
                 {/* Privacy & Social */}
-                <section className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] p-4">
+                <section className={`${IOS_DOCK_CARD} p-4`}>
                   <div className="flex items-center gap-2 text-[#FF6B35] mb-1">
                     <Shield className="w-4 h-4" />
                     <h3 className="text-[12px] font-bold uppercase tracking-wider">
@@ -1321,7 +1367,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                 </section>
 
                 {/* Data & Storage */}
-                <section className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] p-4">
+                <section className={`${IOS_DOCK_CARD} p-4`}>
                   <div className="flex items-center gap-2 text-[#FF6B35] mb-1">
                     <Wifi className="w-4 h-4" />
                     <h3 className="text-[12px] font-bold uppercase tracking-wider">
@@ -1342,12 +1388,14 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                     onChange={setAudioOnlyPodcasts}
                   />
 
-                  <div className="flex items-center justify-between pt-3 mt-1 border-t border-white/[0.05]">
+                  <div className="flex items-center justify-between pt-3 mt-1 border-t border-white/[0.07]">
                     <div className="flex items-center gap-3">
-                      <Database className="w-4 h-4 text-[#A0A0A0]" />
+                      <span className="w-8 h-8 rounded-full bg-white/[0.08] border border-white/[0.1] flex items-center justify-center shrink-0">
+                        <Database className="w-4 h-4 text-white/75" />
+                      </span>
                       <div>
                         <p className="text-[14px] font-medium text-white">Cache penyimpanan</p>
-                        <p className="text-[12px] text-[#A0A0A0]">{cacheSizeMb} MB digunakan</p>
+                        <p className="text-[12px] text-white/55">{cacheSizeMb} MB digunakan</p>
                       </div>
                     </div>
                     <button
@@ -1356,7 +1404,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                         setCacheSizeMb(0);
                         showToast('Cache berhasil dibersihkan (142 MB)');
                       }}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#121214] hover:bg-white/10 text-[12px] font-semibold text-white active:scale-95 transition-all"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-[12px] font-semibold text-white active:scale-95 transition-all"
                     >
                       <Trash2 className="w-3.5 h-3.5 text-[#FF6B35]" />
                       Bersihkan
@@ -1364,10 +1412,10 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                   </div>
 
                   {/* Backup & Restore JSON */}
-                  <div className="pt-3 mt-3 border-t border-white/[0.05] space-y-2.5">
+                  <div className="pt-3 mt-3 border-t border-white/[0.07] space-y-2.5">
                     <div>
                       <p className="text-[14px] font-medium text-white">Backup &amp; Pulihkan Data</p>
-                      <p className="text-[12px] text-[#A0A0A0]">
+                      <p className="text-[12px] text-white/55">
                         Simpan atau pindahkan playlist, favorit, EQ &amp; riwayat (.json)
                       </p>
                     </div>
@@ -1388,7 +1436,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       <button
                         type="button"
                         onClick={exportBackupData}
-                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#FF6B35] text-white text-[12px] font-bold active:scale-95 transition-transform"
+                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#e5521d] border border-white/25 text-white text-[12px] font-bold shadow-[0_6px_18px_rgba(255,107,53,0.35)] active:scale-95 transition-transform"
                       >
                         <HardDriveDownload className="w-3.5 h-3.5" />
                         Export JSON
@@ -1396,7 +1444,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                       <button
                         type="button"
                         onClick={() => backupInputRef.current?.click()}
-                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#121214] hover:bg-white/10 border border-white/[0.08] text-white text-[12px] font-semibold active:scale-95 transition-all"
+                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-white text-[12px] font-semibold active:scale-95 transition-all"
                       >
                         <HardDriveUpload className="w-3.5 h-3.5 text-[#FF6B35]" />
                         Import JSON
@@ -1406,7 +1454,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
                 </section>
 
                 {/* Notifications */}
-                <section className="rounded-2xl bg-[#1C1C1E] border border-white/[0.06] p-4">
+                <section className={`${IOS_DOCK_CARD} p-4`}>
                   <div className="flex items-center gap-2 text-[#FF6B35] mb-1">
                     <Bell className="w-4 h-4" />
                     <h3 className="text-[12px] font-bold uppercase tracking-wider">Notifikasi</h3>

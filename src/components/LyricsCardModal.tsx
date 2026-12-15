@@ -63,7 +63,7 @@ export const LyricsCardModal: React.FC = () => {
     const measureCanvas = document.createElement('canvas');
     const mCtx = measureCanvas.getContext('2d');
     if (!mCtx) return;
-    mCtx.font = '800 54px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+    mCtx.font = '800 54px "Outfit", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif';
 
     const wrappedParagraphs: string[][] = selectedLines.map((line) => {
       const words = line.split(' ');
@@ -189,16 +189,16 @@ export const LyricsCardModal: React.FC = () => {
     ctx.textBaseline = 'alphabetic';
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 38px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '800 38px "Outfit", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.fillText(truncateText(currentTrack.title, textMaxW), textX, coverY + 48);
 
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.font = '500 30px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '500 30px "Roboto", -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.fillText(truncateText(currentTrack.artist, textMaxW), textX, coverY + 94);
 
     // Selected Lyrics (exact bold white lines)
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 54px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '800 54px "Outfit", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif';
     let y = padTop + headerHeight + gapHeaderToLyrics + 48;
 
     wrappedParagraphs.forEach((rows, pIdx) => {
@@ -242,12 +242,12 @@ export const LyricsCardModal: React.FC = () => {
     });
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 34px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '800 34px "Outfit", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.fillText('sona', iconCx + iconRadius + 16, footerCenterY + 12);
 
     // Bottom Right: "LYRICS QUOTE"
     ctx.fillStyle = 'rgba(255,255,255,0.62)';
-    ctx.font = '600 24px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '600 24px "Roboto", -apple-system, BlinkMacSystemFont, sans-serif';
     const label = 'LYRICS QUOTE';
     const labelW = ctx.measureText(label).width;
     ctx.fillText(label, W - padX - labelW, footerCenterY + 9);

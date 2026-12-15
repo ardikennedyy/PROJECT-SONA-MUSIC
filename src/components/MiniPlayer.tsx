@@ -27,8 +27,8 @@ export const MiniPlayer: React.FC = () => {
 
   return (
     <div
-      style={{ bottom: 'calc(64px + env(safe-area-inset-bottom, 0px) + 8px)' }}
-      className="fixed left-2 right-2 max-w-[calc(28rem-1rem)] mx-auto z-40"
+      style={{ bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
+      className="fixed left-3 right-3 max-w-[calc(28rem-1.5rem)] mx-auto z-40"
     >
       <motion.div
         initial={{ y: 60, opacity: 0 }}
@@ -56,20 +56,20 @@ export const MiniPlayer: React.FC = () => {
           if (didSwipeRef.current) return;
           setIsNowPlayingOpen(true);
         }}
-        className="relative h-[64px] rounded-[16px] bg-[#1C1C1E] border border-white/[0.08] shadow-[0_8px_24px_rgba(0,0,0,0.55)] overflow-hidden cursor-pointer select-none"
+        className="relative h-[64px] rounded-full bg-[#16161a]/80 backdrop-blur-2xl border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-hidden cursor-pointer select-none"
       >
         {/* Song-colour living glow */}
         <div
           aria-hidden="true"
           style={{
-            background: `linear-gradient(100deg, ${hexToRgba(dominantColor, 0.5)} 0%, rgba(28,28,30,0) 62%)`,
+            background: `linear-gradient(100deg, ${hexToRgba(dominantColor, 0.48)} 0%, rgba(22,22,26,0) 64%)`,
           }}
           className="absolute inset-0 pointer-events-none transition-all duration-700"
         />
         <div className="relative flex items-center justify-between h-full pl-2 pr-2 gap-2">
-          {/* Left: Cover 48px + Track Title (1 line ellipsis) & Artist */}
+          {/* Left: Circular Cover 48px + Track Title (1 line ellipsis) & Artist */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="relative w-12 h-12 rounded-[10px] overflow-hidden shrink-0 bg-[#2A2A2E] shadow-md">
+            <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-[#2A2A2E] ring-1 ring-white/20 shadow-md">
               <img
                 src={currentTrack.coverUrl}
                 alt={currentTrack.title}

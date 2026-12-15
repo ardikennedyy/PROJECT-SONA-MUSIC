@@ -155,7 +155,7 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
         className="absolute inset-0 pointer-events-none transition-all duration-700"
       />
 
-      {/* Top Bar: Swipe-Down to Minimize + Silky Song/Visualizer Pill + Cast & EQ */}
+      {/* Top Floating iOS Dock Header: Swipe-Down to Minimize + Song/Visualizer Pill + Cast & EQ */}
       <motion.header
         drag="y"
         dragConstraints={{ top: 0, bottom: 0 }}
@@ -165,65 +165,67 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
             setIsNowPlayingOpen(false);
           }
         }}
-        className="relative z-10 flex items-center justify-between px-4 pt-4 pb-2 shrink-0 touch-none cursor-grab active:cursor-grabbing"
+        className="relative z-10 px-3 pt-3 pb-1 shrink-0 touch-none cursor-grab active:cursor-grabbing"
       >
-        <button
-          type="button"
-          aria-label="Minimize player"
-          onClick={() => setIsNowPlayingOpen(false)}
-          className="p-2 -ml-1 rounded-full text-white hover:bg-white/10 active:scale-90 transition-all"
-        >
-          <ChevronDown className="w-6 h-6" />
-        </button>
-
-        {/* Smooth Sliding Pill Switcher */}
-        <div className="relative flex items-center p-1 rounded-full bg-black/45 border border-white/10">
-          {(
-            [
-              { id: 'song', label: 'Song' },
-              { id: 'visualizer', label: 'Visualizer' },
-            ] as { id: PlayerMode; label: string }[]
-          ).map((item) => {
-            const active = mode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setMode(item.id)}
-                className={`relative z-10 px-4 py-1 rounded-full text-[12px] font-semibold transition-colors ${
-                  active ? 'text-white' : 'text-white/60 hover:text-white/85'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="player-mode-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-white/20 -z-10"
-                  />
-                )}
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-0.5">
+        <div className="h-[54px] px-2 rounded-full bg-[#16161a]/65 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-between">
           <button
             type="button"
-            aria-label="Cast to device"
-            onClick={() => setIsDevicesOpen(true)}
-            className="p-2 rounded-full text-white hover:bg-white/10 active:scale-90 transition-all"
+            aria-label="Minimize player"
+            onClick={() => setIsNowPlayingOpen(false)}
+            className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.12] text-white hover:bg-white/[0.16] flex items-center justify-center active:scale-90 transition-all shrink-0"
           >
-            <Cast className="w-5 h-5" />
+            <ChevronDown className="w-5 h-5" />
           </button>
-          <button
-            type="button"
-            aria-label="Audio Effects & Equalizer"
-            onClick={() => setIsEffectsOpen(true)}
-            className="p-2 -mr-1 rounded-full text-white hover:bg-white/10 active:scale-90 transition-all"
-          >
-            <Sliders className="w-5 h-5" />
-          </button>
+
+          {/* Smooth Sliding Pill Switcher */}
+          <div className="relative flex items-center p-1 rounded-full bg-black/35 border border-white/[0.12]">
+            {(
+              [
+                { id: 'song', label: 'Song' },
+                { id: 'visualizer', label: 'Visualizer' },
+              ] as { id: PlayerMode; label: string }[]
+            ).map((item) => {
+              const active = mode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setMode(item.id)}
+                  className={`relative z-10 px-3.5 py-1 rounded-full text-[12px] font-semibold transition-colors ${
+                    active ? 'text-white' : 'text-white/60 hover:text-white/85'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="player-mode-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white/20 border border-white/20 -z-10"
+                    />
+                  )}
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              aria-label="Cast to device"
+              onClick={() => setIsDevicesOpen(true)}
+              className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.12] text-white hover:bg-white/[0.16] flex items-center justify-center active:scale-90 transition-all"
+            >
+              <Cast className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Audio Effects & Equalizer"
+              onClick={() => setIsEffectsOpen(true)}
+              className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.12] text-white hover:bg-white/[0.16] flex items-center justify-center active:scale-90 transition-all"
+            >
+              <Sliders className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </motion.header>
 
@@ -516,7 +518,7 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
         </section>
       </div>
 
-      {/* Swipe-Up Bottom Dock (Sleek rounded-t-3xl pill bar) */}
+      {/* Swipe-Up Floating iOS Dock Pill */}
       <motion.div
         drag="y"
         dragConstraints={{ top: 0, bottom: 0 }}
@@ -526,15 +528,14 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
             setActiveSheetTab('related');
           }
         }}
-        className="relative z-10 shrink-0 rounded-t-3xl bg-[#16161A]/95 backdrop-blur-xl border-t border-white/[0.1] px-4 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] shadow-[0_-10px_30px_rgba(0,0,0,0.45)] touch-none cursor-grab active:cursor-grabbing"
+        className="relative z-10 shrink-0 px-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] pt-1 touch-none cursor-grab active:cursor-grabbing"
       >
-        <div className="flex flex-col items-center mb-2">
-          <div className="w-9 h-1 rounded-full bg-white/30 mb-1" />
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white/50 tracking-wide">
+        <div className="flex justify-center mb-1.5">
+          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white/55 tracking-wide">
             <ChevronUp className="w-3 h-3 text-[#FF6B35]" /> Geser ke atas
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="h-[54px] p-1.5 rounded-full bg-[#16161a]/78 backdrop-blur-2xl border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] grid grid-cols-2 gap-1.5">
           {(
             [
               { id: 'up-next', label: `Antrean (${queue.length})` },
@@ -546,7 +547,7 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={() => setActiveSheetTab(tab.id)}
-              className="py-2 px-3 rounded-full bg-white/[0.08] hover:bg-[#FF6B35]/20 border border-white/[0.08] hover:border-[#FF6B35]/40 text-[12px] font-bold tracking-wide text-white/90 hover:text-white transition-all"
+              className="h-full rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.12] text-[12px] font-bold tracking-wide text-white transition-all"
             >
               {tab.label}
             </motion.button>

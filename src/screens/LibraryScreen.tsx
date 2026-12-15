@@ -167,84 +167,90 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({ onOpenPlaylist }) 
       {/* Living ambient orbs that follow the playing song */}
       <AmbientOrbs color={dominantColor} />
 
-      {/* TopAppBar (Unified with Home & Explore) */}
-      <header className="sticky top-0 z-40 bg-[#08080b]/90 backdrop-blur-xl border-b border-white/[0.06] px-4 pt-3 pb-3 space-y-3">
-        <div className="flex justify-between items-center w-full h-10">
-          <div className="flex items-center gap-3">
-            <motion.button
-              type="button"
-              aria-label="Open profile and settings"
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setIsProfileOpen(true)}
-              className="relative w-9 h-9 rounded-full shrink-0 ring-2 ring-white/15 hover:ring-[#FF6B35]/70 transition-all"
-            >
-              <img
-                src={userProfile.avatarUrl}
-                alt={userProfile.displayName}
-                className="w-full h-full rounded-full object-cover"
-              />
-              {privateSession && (
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF6B35] ring-2 ring-[#08080b]" />
-              )}
-            </motion.button>
-            <h1 className="text-[21px] font-extrabold text-white tracking-tight leading-none">
-              Library
-            </h1>
-          </div>
+      {/* Floating iOS Dock Top Navbar (Unified with Home & Explore) */}
+      <header className="sticky top-0 z-40 px-3 pt-3 pb-2 space-y-2.5 pointer-events-none">
+        <div className="relative pointer-events-auto">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-3 -bottom-2 h-8 rounded-full bg-[#FF6B35]/15 blur-2xl"
+          />
+          <div className="relative h-[56px] px-2.5 rounded-full bg-[#16161a]/75 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_30px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] flex justify-between items-center w-full">
+            <div className="flex items-center gap-2.5 pl-0.5">
+              <motion.button
+                type="button"
+                aria-label="Open profile and settings"
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setIsProfileOpen(true)}
+                className="relative w-9 h-9 rounded-full shrink-0 ring-2 ring-white/20 hover:ring-[#FF6B35]/70 transition-all"
+              >
+                <img
+                  src={userProfile.avatarUrl}
+                  alt={userProfile.displayName}
+                  className="w-full h-full rounded-full object-cover"
+                />
+                {privateSession && (
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF6B35] ring-2 ring-[#16161a]" />
+                )}
+              </motion.button>
+              <h1 className="text-[19px] font-extrabold text-white tracking-tight leading-none">
+                Library
+              </h1>
+            </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg"
-              multiple
-              className="hidden"
-              onChange={(e) => {
-                if (e.target.files && e.target.files.length > 0) {
-                  importLocalFiles(e.target.files);
-                  setActiveFilter('local');
-                  e.target.value = '';
-                }
-              }}
-            />
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              aria-label="Import local audio files"
-              onClick={() => fileInputRef.current?.click()}
-              className="h-9 px-3 rounded-full bg-[#1C1C1E] border border-white/[0.08] hover:bg-[#262629] text-[12px] font-semibold text-white flex items-center gap-1.5 transition-colors shrink-0"
-              title="Import MP3 / WAV / FLAC"
-            >
-              <FolderUp className="w-3.5 h-3.5 text-[#FF6B35]" />
-              <span>Import</span>
-            </motion.button>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              aria-label="Search library"
-              onClick={() => {
-                setShowSearch((prev) => !prev);
-                setSearchQuery('');
-              }}
-              className="w-9 h-9 rounded-full bg-[#1C1C1E] border border-white/[0.08] text-white/85 hover:text-white hover:bg-[#262629] flex items-center justify-center transition-colors shrink-0"
-            >
-              {showSearch ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
-            </motion.button>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setShowCreateModal(true)}
-              className="h-9 px-3 rounded-full bg-[#FF6B35] text-white text-[12px] font-bold flex items-center gap-1 shadow-[0_3px_12px_rgba(255,107,53,0.4)] shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span>New</span>
-            </motion.button>
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files.length > 0) {
+                    importLocalFiles(e.target.files);
+                    setActiveFilter('local');
+                    e.target.value = '';
+                  }
+                }}
+              />
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                aria-label="Import local audio files"
+                onClick={() => fileInputRef.current?.click()}
+                className="h-9 px-3 rounded-full bg-white/[0.08] border border-white/[0.12] hover:bg-white/[0.15] text-[12px] font-semibold text-white flex items-center gap-1.5 transition-colors shrink-0"
+                title="Import MP3 / WAV / FLAC"
+              >
+                <FolderUp className="w-3.5 h-3.5 text-[#FF6B35]" />
+                <span>Import</span>
+              </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                aria-label="Search library"
+                onClick={() => {
+                  setShowSearch((prev) => !prev);
+                  setSearchQuery('');
+                }}
+                className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.12] text-white/85 hover:text-white hover:bg-white/[0.15] flex items-center justify-center transition-colors shrink-0"
+              >
+                {showSearch ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+              </motion.button>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setShowCreateModal(true)}
+                className="h-9 px-3 rounded-full bg-[#FF6B35] text-white text-[12px] font-bold flex items-center gap-1 shadow-[0_3px_12px_rgba(255,107,53,0.4)] shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                <span>New</span>
+              </motion.button>
+            </div>
           </div>
         </div>
 
         {/* Optional Inline Library Search */}
         {showSearch && (
-          <div className="flex items-center gap-2 bg-[#1C1C1E] border border-white/[0.08] focus-within:border-[#FF6B35]/50 rounded-full px-3.5 py-2 transition-colors">
+          <div className="pointer-events-auto flex items-center gap-2 bg-[#16161a]/80 backdrop-blur-2xl border border-white/[0.14] focus-within:border-[#FF6B35]/60 rounded-full px-3.5 py-2.5 shadow-lg transition-colors">
             <Search className="w-4 h-4 text-[#A0A0A0] shrink-0" />
             <input
               type="text"
@@ -257,10 +263,10 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({ onOpenPlaylist }) 
           </div>
         )}
 
-        {/* Edge-to-Edge Scrollable Filter Chips */}
+        {/* Floating Frosted Filter Chips */}
         <section
           aria-label="Library filters"
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-0.5"
+          className="pointer-events-auto flex items-center gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 pb-0.5"
         >
           {filters.map((chip) => {
             const isActive = activeFilter === chip.id;
@@ -270,10 +276,10 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({ onOpenPlaylist }) 
                 type="button"
                 whileTap={{ scale: 0.92 }}
                 onClick={() => setActiveFilter(isActive ? null : chip.id)}
-                className={`shrink-0 h-8 px-3.5 rounded-full text-[12.5px] whitespace-nowrap transition-all ${
+                className={`shrink-0 h-8 px-3.5 rounded-full text-[12.5px] whitespace-nowrap backdrop-blur-xl transition-all ${
                   isActive
-                    ? 'bg-[#FF6B35] text-white font-bold shadow-[0_3px_12px_rgba(255,107,53,0.38)]'
-                    : 'bg-[#1C1C1E] border border-white/[0.07] text-[#CCCCCC] font-medium hover:text-white hover:bg-[#262629]'
+                    ? 'bg-white/[0.18] border border-white/[0.28] text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_14px_rgba(0,0,0,0.35)]'
+                    : 'bg-[#16161a]/70 border border-white/[0.12] text-white/75 font-medium hover:text-white hover:bg-white/[0.12]'
                 }`}
               >
                 {chip.label}

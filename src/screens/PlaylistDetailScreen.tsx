@@ -122,53 +122,53 @@ export const PlaylistDetailScreen: React.FC<PlaylistDetailScreenProps> = ({
       {/* Living ambient orbs matching playlist color */}
       <AmbientOrbs color={headerColor} />
 
-      {/* Collapsing & Sticky Frosted Glass Header */}
-      <header
-        style={{
-          backgroundColor: showStickyBar ? hexToRgba(headerColor, 0.72) : 'transparent',
-          backdropFilter: showStickyBar ? 'blur(24px) saturate(160%)' : 'none',
-          WebkitBackdropFilter: showStickyBar ? 'blur(24px) saturate(160%)' : 'none',
-        }}
-        className={`fixed top-0 left-0 right-0 max-w-md mx-auto z-30 flex items-center justify-between px-4 h-14 transition-all duration-200 ${
-          showStickyBar ? 'border-b border-white/10 shadow-lg' : ''
-        }`}
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            aria-label="Go back"
-            onClick={onBack}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-on-surface bg-black/25 hover:bg-surface-container-high/60 active:scale-90 transition-all shrink-0"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <span
-            className={`font-title-md text-title-md text-on-surface font-bold truncate transition-all duration-200 ${
-              showStickyBar ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
-            }`}
-          >
-            {playlist.title}
-          </span>
-        </div>
-
-        {/* Sticky Floating Play Button */}
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.88 }}
-          aria-label={isPlayingThisPlaylist ? 'Pause playlist' : 'Play playlist'}
-          onClick={handleMainPlay}
-          className={`w-10 h-10 rounded-full bg-[#FF6B35] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(255,107,53,0.45)] transition-all duration-200 ${
-            showStickyPlay
-              ? 'opacity-100 scale-100'
-              : 'opacity-0 scale-75 pointer-events-none'
+      {/* Floating iOS Dock Top Header */}
+      <header className="fixed top-0 left-0 right-0 max-w-md mx-auto z-30 px-3 pt-3 pointer-events-none">
+        <div
+          className={`pointer-events-auto h-[54px] px-2 rounded-full backdrop-blur-2xl border flex items-center justify-between transition-all duration-300 ${
+            showStickyBar
+              ? 'bg-[#16161a]/80 border-white/[0.18] shadow-[0_10px_30px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.2)]'
+              : 'bg-[#16161a]/50 border-white/[0.12] shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.14)]'
           }`}
         >
-          {isPlayingThisPlaylist ? (
-            <Pause className="w-5 h-5 fill-current" />
-          ) : (
-            <Play className="w-5 h-5 fill-current ml-0.5" />
-          )}
-        </motion.button>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              aria-label="Go back"
+              onClick={onBack}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-white bg-white/[0.1] border border-white/[0.14] hover:bg-white/[0.18] transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </motion.button>
+            <span
+              className={`text-[15px] text-white font-bold truncate transition-all duration-200 ${
+                showStickyBar ? 'opacity-100 translate-y-0' : 'opacity-80'
+              }`}
+            >
+              {playlist.title}
+            </span>
+          </div>
+
+          {/* Sticky Floating Play Button */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.88 }}
+            aria-label={isPlayingThisPlaylist ? 'Pause playlist' : 'Play playlist'}
+            onClick={handleMainPlay}
+            className={`w-9 h-9 rounded-full bg-[#FF6B35] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(255,107,53,0.45)] transition-all duration-200 shrink-0 ${
+              showStickyPlay
+                ? 'opacity-100 scale-100'
+                : 'opacity-0 scale-75 pointer-events-none'
+            }`}
+          >
+            {isPlayingThisPlaylist ? (
+              <Pause className="w-4 h-4 fill-current" />
+            ) : (
+              <Play className="w-4 h-4 fill-current ml-0.5" />
+            )}
+          </motion.button>
+        </div>
       </header>
 
       {/* Dynamic Adaptive Blurred Cover Backdrop */}

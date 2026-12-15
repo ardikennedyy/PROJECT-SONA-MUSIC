@@ -20,9 +20,11 @@ import { LyricsCardModal } from './components/LyricsCardModal';
 import { VibeTunerModal } from './components/VibeTunerModal';
 import { SaveToPlaylistModal } from './components/SaveToPlaylistModal';
 import { TrackOptionsSheet } from './components/TrackOptionsSheet';
+import { SplashScreen } from './components/SplashScreen';
 import { Toast } from './components/Toast';
 
 const SonaAppShell: React.FC = () => {
+  const [showSplash, setShowSplash] = useState(true);
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const [activeArtistName, setActiveArtistName] = useState<string | null>(null);
@@ -203,6 +205,11 @@ const SonaAppShell: React.FC = () => {
 
         {/* Floating Toast */}
         <Toast />
+
+        {/* Smooth Opening Brand Splash Animation */}
+        <AnimatePresence>
+          {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+        </AnimatePresence>
       </div>
     </div>
   );

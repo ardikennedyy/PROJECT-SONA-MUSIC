@@ -2,14 +2,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ChevronDown,
+  Clock,
   CloudRain,
   ListPlus,
   Loader2,
+  Minus,
   Moon,
   Pause,
   Play,
+  Plus,
   Repeat,
   Repeat1,
+  RotateCcw,
   Share2,
   Shuffle,
   SkipBack,
@@ -19,6 +23,34 @@ import {
 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { hexToRgba } from '../utils/colorExtractor';
+
+const SYNC_OFFSET_STORAGE_KEY = 'sona_lyrics_sync_offsets_v1';
+
+function loadTrackSyncOffset(trackId: string): number {
+  try {
+    const raw = localStorage.getItem(SYNC_OFFSET_STORAGE_KEY);
+    if (!raw) return 0;
+    const map = JSON.parse(raw) as Record<string, number>;
+    return typeof map[trackId] === 'number' ? map[trackId] : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveTrackSyncOffset(trackId: string, offset: number) {
+  try {
+    const raw = localStorage.getItem(SYNC_OFFSET_STORAGE_KEY);
+    const map: Record<string, number> = raw ? JSON.parse(raw) : {};
+    if (Math.abs(offset) < 0.01) {
+      delete map[trackId];
+    } else {
+      map[trackId] = Number(offset.toFixed(2));
+    }
+    localStorage.setItem(SYNC_OFFSET_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function formatTime(sec: number): string {
   const safe = Math.max(0, Math.floor(sec));
@@ -61,6 +93,25 @@ export const ExpandedLyricsModal: React.FC = () => {
   const [disliked, setDisliked] = useState(false);
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [scrubTime, setScrubTime] = useState<number | null>(null);
+  const [showSyncTuner, setShowSyncTuner] = useState(false);
+  const [syncOffset, setSyncOffset] = useState<number>(() => loadTrackSyncOffset(currentTrack.id));
+
+  useEffect(() => {
+    setSyncOffset(loadTrackSyncOffset(currentTrack.id));
+  }, [currentTrack.id]);
+
+  const adjustSyncOffset = (delta: number) => {
+    setSyncOffset((prev) => {
+      const next = Math.max(-15, Math.min(15, Number((prev + delta).toFixed(2))));
+      saveTrackSyncOffset(currentTrack.id, next);
+      return next;
+    });
+  };
+
+  const resetSyncOffset = () => {
+    setSyncOffset(0);
+    saveTrackSyncOffset(currentTrack.id, 0);
+  };
 
   const listRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
@@ -71,25 +122,35 @@ export const ExpandedLyricsModal: React.FC = () => {
   const hasTimerActive = sleepTimerMode !== 'off';
 
   const displayTime = isScrubbing && scrubTime !== null ? scrubTime : currentTime;
+  // Positive syncOffset makes lyrics appear earlier (good when MV has an intro or lyrics feel late)
+  const syncedTime = displayTime + syncOffset;
   const progressPct = duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0;
 
   const activeIndex = useMemo(() => {
+    const lyrics = currentTrack.lyrics;
+    if (lyrics.length === 0) return -1;
+    // Keep activeIndex at -1 during song intro before the first vocal line starts
+    if (syncedTime + 0.15 < lyrics[0].time) return -1;
     let idx = 0;
-    for (let i = 0; i < currentTrack.lyrics.length; i++) {
-      if (displayTime >= currentTrack.lyrics[i].time) idx = i;
+    for (let i = 0; i < lyrics.length; i++) {
+      if (syncedTime + 0.15 >= lyrics[i].time) idx = i;
       else break;
     }
     return idx;
-  }, [currentTrack.lyrics, displayTime]);
+  }, [currentTrack.lyrics, syncedTime]);
 
   useEffect(() => {
+    if (activeIndex < 0 && listRef.current) {
+      listRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (activeRef.current && listRef.current) {
       const container = listRef.current;
       const el = activeRef.current;
-      const top = el.offsetTop - container.clientHeight / 2 + el.clientHeight / 2;
+      const top = el.offsetTop - container.clientHeight * 0.4 + el.clientHeight / 2;
       container.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
-  }, [activeIndex]);
+  }, [activeIndex, currentTrack.id]);
 
   const calcTimeFromClientX = (clientX: number) => {
     if (!scrubberRef.current) return currentTime;
@@ -140,32 +201,36 @@ export const ExpandedLyricsModal: React.FC = () => {
       />
 
       {/* Content Layer */}
-      <div className="relative z-10 flex flex-col h-full px-6 pt-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
-        {/* Header */}
-        <header className="flex items-center justify-between mb-3 shrink-0">
+      <div className="relative z-10 flex flex-col h-full px-4 pt-3 pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
+        {/* Floating iOS Dock Top Header */}
+        <header className="h-[56px] px-2 mb-3 rounded-full bg-[#16161a]/72 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             aria-label="Close lyrics"
             onClick={() => setIsLyricsExpanded(false)}
-            className="w-10 h-10 -ml-1 rounded-full bg-white/10 text-white hover:bg-white/20 flex items-center justify-center active:scale-90 transition-all"
+            className="w-9 h-9 rounded-full bg-white/[0.1] border border-white/[0.14] text-white hover:bg-white/[0.18] flex items-center justify-center active:scale-90 transition-all shrink-0"
           >
-            <ChevronDown className="w-6 h-6" />
+            <ChevronDown className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center gap-2.5 min-w-0 px-2 flex-1 justify-center">
-            <img
-              src={currentTrack.coverUrl}
-              alt={currentTrack.title}
-              className="w-8 h-8 rounded-md object-cover shrink-0"
-            />
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-white/20">
+              <img
+                src={currentTrack.coverUrl}
+                alt={currentTrack.title}
+                className={`w-full h-full object-cover ${
+                  currentTrack.coverUrl.includes('i.ytimg.com') ? 'scale-[1.35]' : ''
+                }`}
+              />
+            </div>
             <div className="min-w-0 text-left">
-              <p className="text-[14px] text-white font-bold truncate leading-tight">
+              <p className="text-[13.5px] text-white font-bold truncate leading-tight">
                 {currentTrack.title}
               </p>
-              <p className="text-[11.5px] text-white/70 truncate leading-tight mt-0.5 flex items-center gap-1.5">
+              <p className="text-[11px] text-white/70 truncate leading-tight mt-0.5 flex items-center gap-1.5">
                 <span className="truncate">{currentTrack.artist}</span>
                 {isLyricsSynced && (
-                  <span className="shrink-0 px-1.5 py-0.2 rounded bg-[#FF6B35]/20 text-[#FF6B35] text-[9.5px] font-extrabold tracking-wide">
+                  <span className="shrink-0 px-1.5 py-0.2 rounded-full bg-[#FF6B35]/20 text-[#FF6B35] text-[9px] font-extrabold tracking-wide">
                     LIVE SYNC
                   </span>
                 )}
@@ -173,15 +238,69 @@ export const ExpandedLyricsModal: React.FC = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsLyricsCardOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[12px] font-semibold active:scale-95 transition-all shrink-0"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            Card
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              aria-label="Atur sinkronisasi lirik"
+              onClick={() => setShowSyncTuner((v) => !v)}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center active:scale-90 transition-all ${
+                showSyncTuner || Math.abs(syncOffset) >= 0.01
+                  ? 'bg-[#FF6B35]/25 border-[#FF6B35]/50 text-[#FF6B35]'
+                  : 'bg-white/[0.1] border-white/[0.14] text-white/80 hover:bg-white/[0.18]'
+              }`}
+            >
+              <Clock className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsLyricsCardOpen(true)}
+              className="flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/[0.12] border border-white/[0.16] hover:bg-white/[0.2] text-white text-[12px] font-semibold active:scale-95 transition-all"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              Card
+            </button>
+          </div>
         </header>
+
+        {/* Optional Floating iOS Dock Sync Offset Tuner (for Official MVs with intros) */}
+        {showSyncTuner && (
+          <div className="mb-2 px-3 py-2 rounded-full bg-[#16161a]/80 backdrop-blur-2xl border border-white/[0.16] shadow-[0_8px_22px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-2 shrink-0">
+            <span className="text-[11px] font-semibold text-white/75 pl-1">
+              Sync Lirik{' '}
+              <strong className="text-[#FF6B35] tabular-nums">
+                {syncOffset > 0 ? `+${syncOffset.toFixed(2)}s` : `${syncOffset.toFixed(2)}s`}
+              </strong>
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => adjustSyncOffset(-0.25)}
+                className="h-7 px-2.5 rounded-full bg-white/[0.1] hover:bg-white/[0.18] text-white text-[11px] font-bold flex items-center gap-1 active:scale-90 transition-all"
+              >
+                <Minus className="w-3 h-3" />
+                0.25s
+              </button>
+              <button
+                type="button"
+                onClick={() => adjustSyncOffset(0.25)}
+                className="h-7 px-2.5 rounded-full bg-white/[0.1] hover:bg-white/[0.18] text-white text-[11px] font-bold flex items-center gap-1 active:scale-90 transition-all"
+              >
+                <Plus className="w-3 h-3" />
+                0.25s
+              </button>
+              {Math.abs(syncOffset) >= 0.01 && (
+                <button
+                  type="button"
+                  aria-label="Reset sync offset"
+                  onClick={resetSyncOffset}
+                  className="w-7 h-7 rounded-full bg-[#FF6B35]/20 text-[#FF6B35] flex items-center justify-center active:scale-90 transition-all"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Synced Lyrics List */}
         <div
@@ -191,30 +310,46 @@ export const ExpandedLyricsModal: React.FC = () => {
           {isLyricsLoading ? (
             <div className="h-full flex flex-col items-center justify-center gap-3 text-white/70">
               <Loader2 className="w-7 h-7 text-[#FF6B35] animate-spin" />
-              <p className="text-[13.5px] font-medium">Mencari lirik tersinkronisasi...</p>
+              <p className="text-[13.5px] font-medium">Menyinkronkan lirik asli...</p>
             </div>
           ) : (
-            currentTrack.lyrics.map((line, idx) => {
-              const isActive = idx === activeIndex;
-              const isPast = idx < activeIndex;
-              return (
-                <button
-                  key={`${line.time}-${idx}`}
-                  ref={isActive ? activeRef : undefined}
-                  type="button"
-                  onClick={() => seek(line.time)}
-                  className={`block w-full text-left text-[22px] leading-snug tracking-tight transition-all duration-300 cursor-pointer ${
-                    isActive
-                      ? 'text-white font-extrabold scale-[1.02] origin-left'
-                      : isPast
-                        ? 'text-white/45 hover:text-white/80 font-bold'
-                        : 'text-white/30 hover:text-white/75 font-bold'
-                  }`}
-                >
-                  {line.text}
-                </button>
-              );
-            })
+            <>
+              {/* Musical Intro Indicator before vocal line 1 starts */}
+              {activeIndex === -1 && currentTrack.lyrics.length > 0 && currentTrack.lyrics[0].time > 1.5 && (
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.08] border border-white/[0.12] backdrop-blur-xl">
+                  <span className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:0ms]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:150ms]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:300ms]" />
+                  </span>
+                  <span className="text-[12px] font-semibold text-white/75">
+                    Intro musik • lirik mulai di {formatTime(Math.max(0, currentTrack.lyrics[0].time - syncOffset))}
+                  </span>
+                </div>
+              )}
+
+              {currentTrack.lyrics.map((line, idx) => {
+                const isActive = idx === activeIndex;
+                const isPast = activeIndex >= 0 && idx < activeIndex;
+                return (
+                  <button
+                    key={`${line.time}-${idx}`}
+                    ref={isActive ? activeRef : undefined}
+                    type="button"
+                    onClick={() => seek(Math.max(0, line.time - syncOffset))}
+                    className={`block w-full text-left font-display text-[23px] leading-[1.35] tracking-[-0.02em] transition-all duration-300 cursor-pointer ${
+                      isActive
+                        ? 'text-white font-extrabold scale-[1.02] origin-left drop-shadow-[0_2px_16px_rgba(255,255,255,0.28)]'
+                        : isPast
+                          ? 'text-white/45 hover:text-white/80 font-bold'
+                          : 'text-white/30 hover:text-white/75 font-bold'
+                    }`}
+                  >
+                    {line.text}
+                  </button>
+                );
+              })}
+            </>
           )}
         </div>
 

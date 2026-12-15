@@ -455,7 +455,7 @@ export function useAudioEngine({
               onDurationChangeRef.current?.(info.duration);
             }
           }
-        }, 250);
+        }, 80);
 
         return () => {
           window.clearInterval(pollId);

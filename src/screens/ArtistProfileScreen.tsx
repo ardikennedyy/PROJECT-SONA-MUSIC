@@ -77,17 +77,26 @@ export const ArtistProfileScreen: React.FC<ArtistProfileScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[#08080b] pb-36 relative">
-      {/* Sticky Top Back Bar */}
-      <header className="fixed top-0 left-0 right-0 max-w-md mx-auto z-30 flex items-center justify-between px-4 h-14 bg-gradient-to-b from-black/75 to-transparent">
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.88 }}
-          aria-label="Go back"
-          onClick={onBack}
-          className="w-9 h-9 rounded-full bg-black/50 backdrop-blur-md hover:bg-black/75 text-white flex items-center justify-center transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </motion.button>
+      {/* Floating iOS Dock Top Header */}
+      <header className="fixed top-0 left-0 right-0 max-w-md mx-auto z-30 px-3 pt-3 pointer-events-none">
+        <div className="pointer-events-auto h-[54px] px-2 rounded-full bg-[#16161a]/65 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              aria-label="Go back"
+              onClick={onBack}
+              className="w-9 h-9 rounded-full bg-white/[0.1] border border-white/[0.14] hover:bg-white/[0.18] text-white flex items-center justify-center transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </motion.button>
+            <span className="text-[15px] font-bold text-white truncate">{artistName}</span>
+          </div>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.1] border border-white/[0.14] text-[10.5px] font-bold text-[#FF8A5B] shrink-0">
+            <BadgeCheck className="w-3.5 h-3.5 text-[#FF6B35]" />
+            Artist
+          </span>
+        </div>
       </header>
 
       {/* Hero Artist Banner */}
