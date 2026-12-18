@@ -33,6 +33,7 @@ import { fetchSyncedLyricsForTrack } from '../utils/lyricsApi';
 import {
   buildCleanLockScreenArtwork,
   cleanLockScreenMetadata,
+  pushNativeAndroidMediaCapsule,
   syncLockScreenAudioAnchor,
 } from '../utils/mediaSessionLockScreen';
 import {
@@ -1576,8 +1577,19 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // 3. Smoothly sync Lock Screen play/pause state & live seekable progress bar (once per second)
   const roundedSecond = Math.floor(currentTime);
   useEffect(() => {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
     if (!hasActiveTrack || currentTrack.id === 'sona-loading') return;
+
+    // Push live state to Native Android APK MediaStyle Capsule / Dynamic Pill & Lock Screen
+    pushNativeAndroidMediaCapsule(
+      currentTrack.title,
+      currentTrack.artist,
+      currentTrack.coverUrl,
+      currentTrack.duration,
+      currentTime,
+      isPlaying
+    );
+
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
     try {
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
       if (
@@ -1594,10 +1606,37 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch {
       // Ignore unsupported environments
     }
-  }, [hasActiveTrack, currentTrack.id, currentTrack.duration, isPlaying, roundedSecond]);
+  }, [
+    hasActiveTrack,
+    currentTrack.id,
+    currentTrack.title,
+    currentTrack.artist,
+    currentTrack.coverUrl,
+    currentTrack.duration,
+    isPlaying,
+    roundedSecond,
+  ]);
 
-  // 4. Register full Lock Screen / Notification / Bluetooth Headset controls
+  // 4. Register full Lock Screen / Native Android Capsule / Bluetooth Headset controls
   useEffect(() => {
+    // Native Android MediaStyle Capsule action receiver
+    if (typeof window !== 'undefined') {
+      window.__sonaNativeAction = (action: string, seekMs: number) => {
+        if (action === 'play') {
+          resumeContext();
+          setIsPlaying(true);
+        } else if (action === 'pause') {
+          setIsPlaying(false);
+        } else if (action === 'next') {
+          playNext();
+        } else if (action === 'prev') {
+          playPrevious();
+        } else if (action === 'seek' && seekMs >= 0) {
+          seekTo(seekMs / 1000);
+        }
+      };
+    }
+
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
     const ms = navigator.mediaSession;
     try {

@@ -1,23 +1,29 @@
 package com.ardi.sonamusic;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
+import java.lang.ref.WeakReference;
 
 public class MainActivity extends BridgeActivity {
     private static final int REQ_POST_NOTIFICATIONS = 2001;
+    private static WeakReference<MainActivity> activeInstance = new WeakReference<>(null);
+    private boolean bridgeAttached = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        activeInstance = new WeakReference<>(this);
         EdgeToEdge.enable(this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -35,6 +41,7 @@ public class MainActivity extends BridgeActivity {
         startBackgroundService();
     }
 
+    @SuppressLint("JavascriptInterface")
     private void configureWebViewForBackgroundAudio() {
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView webView = getBridge().getWebView();
@@ -44,6 +51,10 @@ public class MainActivity extends BridgeActivity {
             settings.setDatabaseEnabled(true);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+            }
+            if (!bridgeAttached) {
+                webView.addJavascriptInterface(new SonaNativeMediaBridge(), "SonaNativeMedia");
+                bridgeAttached = true;
             }
         }
     }
@@ -57,16 +68,53 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    public static void dispatchMediaAction(final String action, final long seekMs) {
+        final MainActivity activity = activeInstance.get();
+        if (activity == null) return;
+        activity.runOnUiThread(() -> {
+            if (activity.getBridge() != null && activity.getBridge().getWebView() != null) {
+                String js = "window.__sonaNativeAction && window.__sonaNativeAction('" + action + "', " + seekMs + ");";
+                activity.getBridge().getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    public class SonaNativeMediaBridge {
+        @JavascriptInterface
+        public void updateTrack(
+                final String title,
+                final String artist,
+                final String coverUrl,
+                final long durationMs,
+                final long positionMs,
+                final boolean isPlaying
+        ) {
+            try {
+                Intent serviceIntent = new Intent(MainActivity.this, SonaBackgroundAudioService.class);
+                serviceIntent.setAction(SonaBackgroundAudioService.ACTION_UPDATE);
+                serviceIntent.putExtra("title", title);
+                serviceIntent.putExtra("artist", artist);
+                serviceIntent.putExtra("coverUrl", coverUrl);
+                serviceIntent.putExtra("durationMs", durationMs);
+                serviceIntent.putExtra("positionMs", positionMs);
+                serviceIntent.putExtra("isPlaying", isPlaying);
+                ContextCompat.startForegroundService(MainActivity.this, serviceIntent);
+            } catch (Exception ignored) {
+                // Ignore transient background start restrictions
+            }
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        activeInstance = new WeakReference<>(this);
         configureWebViewForBackgroundAudio();
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        // Keep WebView & JS timers active so YouTube/Audius/Offline music continues playing outside the APK
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView webView = getBridge().getWebView();
             webView.onResume();

@@ -1,7 +1,46 @@
-// Android / iOS Lock Screen & Notification Media Player Controller (Media Session API)
+// Android / iOS Lock Screen & Notification Media Player Controller (Media Session API + Native Android MediaStyle Capsule Bridge)
 // Ensures clean square cover art (zero YouTube black bars), neat title/artist text,
-// live seekable progress bar, and a silent audio anchor so Android always displays
-// sona's own lock-screen media widget even during YouTube IFrame playback.
+// live seekable progress bar, and native Android Media Capsule / Dynamic Island support.
+
+declare global {
+  interface Window {
+    SonaNativeMedia?: {
+      updateTrack: (
+        title: string,
+        artist: string,
+        coverUrl: string,
+        durationMs: number,
+        positionMs: number,
+        isPlaying: boolean
+      ) => void;
+    };
+    __sonaNativeAction?: (action: string, seekMs: number) => void;
+  }
+}
+
+export function pushNativeAndroidMediaCapsule(
+  rawTitle: string,
+  rawArtist: string,
+  coverUrl: string,
+  durationSec: number,
+  positionSec: number,
+  isPlaying: boolean
+) {
+  if (typeof window === 'undefined' || !window.SonaNativeMedia) return;
+  try {
+    const { title, artist } = cleanLockScreenMetadata(rawTitle, rawArtist);
+    window.SonaNativeMedia.updateTrack(
+      title,
+      artist,
+      coverUrl || '',
+      Math.max(0, Math.round((durationSec || 0) * 1000)),
+      Math.max(0, Math.round((positionSec || 0) * 1000)),
+      Boolean(isPlaying)
+    );
+  } catch {
+    // Ignore bridge errors outside native APK
+  }
+}
 
 let silentAudioEl: HTMLAudioElement | null = null;
 let silentBlobUrl: string | null = null;
