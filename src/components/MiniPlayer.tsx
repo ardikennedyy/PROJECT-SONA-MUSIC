@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Cast, Pause, Play } from 'lucide-react';
-import { usePlayer } from '../context/PlayerContext';
+import { usePlaybackTime, usePlayer } from '../context/PlayerContext';
 import { EqualizerBars } from './EqualizerBars';
 import { hexToRgba } from '../utils/colorExtractor';
 
@@ -10,8 +10,6 @@ export const MiniPlayer: React.FC = () => {
     currentTrack,
     hasActiveTrack,
     isPlaying,
-    currentTime,
-    duration,
     togglePlay,
     playNext,
     playPrevious,
@@ -19,6 +17,7 @@ export const MiniPlayer: React.FC = () => {
     setIsDevicesOpen,
     dominantColor,
   } = usePlayer();
+  const { currentTime, duration } = usePlaybackTime();
 
   const didSwipeRef = useRef(false);
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
@@ -56,7 +55,7 @@ export const MiniPlayer: React.FC = () => {
           if (didSwipeRef.current) return;
           setIsNowPlayingOpen(true);
         }}
-        className="relative h-[64px] rounded-full bg-[#16161a]/80 backdrop-blur-2xl border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-hidden cursor-pointer select-none"
+        className="relative h-[64px] rounded-full bg-[#16161a]/88 backdrop-blur-lg border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-hidden cursor-pointer select-none"
       >
         {/* Song-colour living glow */}
         <div
@@ -73,9 +72,10 @@ export const MiniPlayer: React.FC = () => {
               <img
                 src={currentTrack.coverUrl}
                 alt={currentTrack.title}
+                decoding="async"
                 className={`w-full h-full object-cover ${
-                  isPlaying ? 'cover-breath' : ''
-                } ${currentTrack.coverUrl.includes('i.ytimg.com') ? 'scale-[1.35]' : ''}`}
+                  currentTrack.coverUrl.includes('i.ytimg.com') ? 'scale-[1.35]' : ''
+                }`}
               />
               {isPlaying && (
                 <span className="absolute inset-0 bg-black/35 flex items-center justify-center">

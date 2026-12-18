@@ -21,7 +21,7 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react';
-import { usePlayer } from '../context/PlayerContext';
+import { usePlaybackTime, usePlayer } from '../context/PlayerContext';
 import { hexToRgba } from '../utils/colorExtractor';
 
 const SYNC_OFFSET_STORAGE_KEY = 'sona_lyrics_sync_offsets_v1';
@@ -63,8 +63,6 @@ export const ExpandedLyricsModal: React.FC = () => {
   const {
     currentTrack,
     isPlaying,
-    currentTime,
-    duration,
     dominantColor,
     isShuffle,
     isSmartShuffle,
@@ -89,6 +87,7 @@ export const ExpandedLyricsModal: React.FC = () => {
     setIsSoundscapesOpen,
     showToast,
   } = usePlayer();
+  const { currentTime, duration } = usePlaybackTime();
 
   const [disliked, setDisliked] = useState(false);
   const [isScrubbing, setIsScrubbing] = useState(false);
@@ -98,7 +97,16 @@ export const ExpandedLyricsModal: React.FC = () => {
 
   useEffect(() => {
     setSyncOffset(loadTrackSyncOffset(currentTrack.id));
+    setDisliked(false);
   }, [currentTrack.id]);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
 
   const adjustSyncOffset = (delta: number) => {
     setSyncOffset((prev) => {
@@ -164,21 +172,21 @@ export const ExpandedLyricsModal: React.FC = () => {
     setIsScrubbing(true);
     const t = calcTimeFromClientX(e.clientX);
     setScrubTime(t);
-    seek(t);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isScrubbing) return;
     const t = calcTimeFromClientX(e.clientX);
     setScrubTime(t);
-    seek(t);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isScrubbing) return;
     e.currentTarget.releasePointerCapture(e.pointerId);
+    const finalTime = calcTimeFromClientX(e.clientX);
     setIsScrubbing(false);
     setScrubTime(null);
+    seek(finalTime);
   };
 
   return (

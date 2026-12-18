@@ -155,7 +155,6 @@ interface PlayerContextValue {
   hasActiveTrack: boolean;
   sourceContext: string;
   isPlaying: boolean;
-  currentTime: number;
   duration: number;
   dominantColor: string;
   queue: Track[];
@@ -266,7 +265,13 @@ interface PlayerContextValue {
   showToast: (message: string) => void;
 }
 
+interface PlaybackTimeValue {
+  currentTime: number;
+  duration: number;
+}
+
 const PlayerContext = createContext<PlayerContextValue | null>(null);
+const PlaybackTimeContext = createContext<PlaybackTimeValue>({ currentTime: 0, duration: 0 });
 
 export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const initial = useMemo(() => loadPersistedState(), []);
@@ -282,6 +287,8 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
+  const currentTimeRef = useRef<number>(0);
+  currentTimeRef.current = currentTime;
   const [dominantColor, setDominantColor] = useState<string>(
     initial.lastPlayedTrack?.dominantColor ?? '#9a3412'
   );
@@ -1612,16 +1619,24 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       });
       ms.setActionHandler('seekbackward', (details) => {
         const offset = details.seekOffset || 10;
-        seekTo(Math.max(0, currentTime - offset));
+        seekTo(Math.max(0, currentTimeRef.current - offset));
       });
       ms.setActionHandler('seekforward', (details) => {
         const offset = details.seekOffset || 10;
-        seekTo(Math.min(currentTrack.duration, currentTime + offset));
+        seekTo(Math.min(currentTrack.duration, currentTimeRef.current + offset));
       });
     } catch {
       // Ignore unsupported handlers
     }
-  }, [resumeContext, playPrevious, playNext, seekTo, currentTime, currentTrack.duration]);
+  }, [resumeContext, playPrevious, playNext, seekTo, currentTrack.duration]);
+
+  const timeValue = useMemo<PlaybackTimeValue>(
+    () => ({
+      currentTime,
+      duration: currentTrack.duration,
+    }),
+    [currentTime, currentTrack.duration]
+  );
 
   const value = useMemo<PlayerContextValue>(
     () => ({
@@ -1629,7 +1644,6 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       hasActiveTrack,
       sourceContext,
       isPlaying,
-      currentTime,
       duration: currentTrack.duration,
       dominantColor,
       queue,
@@ -1738,7 +1752,6 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       hasActiveTrack,
       sourceContext,
       isPlaying,
-      currentTime,
       dominantColor,
       queue,
       likedTrackIds,
@@ -1834,11 +1847,19 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ]
   );
 
-  return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
+  return (
+    <PlayerContext.Provider value={value}>
+      <PlaybackTimeContext.Provider value={timeValue}>{children}</PlaybackTimeContext.Provider>
+    </PlayerContext.Provider>
+  );
 };
 
 export function usePlayer() {
   const ctx = useContext(PlayerContext);
   if (!ctx) throw new Error('usePlayer must be used within PlayerProvider');
   return ctx;
+}
+
+export function usePlaybackTime() {
+  return useContext(PlaybackTimeContext);
 }

@@ -84,9 +84,9 @@ function compressAvatarImage(file: File): Promise<string> {
 }
 
 const IOS_DOCK_CARD =
-  'rounded-[26px] bg-[#1a1a22]/70 backdrop-blur-2xl border border-white/[0.14] shadow-[0_10px_28px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.12)]';
+  'rounded-[26px] bg-[#1a1a22]/90 border border-white/[0.13] shadow-[0_8px_22px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.11)]';
 const IOS_DOCK_PILL =
-  'rounded-full bg-[#1a1a22]/80 backdrop-blur-2xl border border-white/[0.16] shadow-[0_8px_24px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.16)]';
+  'rounded-full bg-[#1a1a22]/88 backdrop-blur-lg border border-white/[0.16] shadow-[0_8px_20px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)]';
 const IOS_DOCK_ICON_BTN =
   'w-10 h-10 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-center active:scale-95 transition-all shrink-0';
 const IOS_DOCK_INPUT =
@@ -314,21 +314,21 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
             }
           }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-[82%] max-w-[338px] h-full rounded-[32px] bg-[#121218]/86 backdrop-blur-2xl border border-white/[0.18] flex flex-col shadow-[0_28px_72px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden will-change-transform"
+          className="relative w-[82%] max-w-[338px] h-full rounded-[32px] bg-[#121218]/92 backdrop-blur-xl border border-white/[0.18] flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden will-change-transform"
         >
           {/* Subtle Right-Edge Swipe Handle Indicator */}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 z-30 w-1 h-12 rounded-full bg-white/20"
           />
-          {/* Ambient Glow Layer inside iOS Glass Drawer */}
+          {/* Zero-blur CSS radial ambient glow inside iOS Glass Drawer */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-16 -left-12 w-56 h-56 rounded-full bg-[#FF6B35]/22 blur-[70px] orb-a"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-12 -right-14 w-48 h-48 rounded-full bg-[#FF6B35]/12 blur-[70px] orb-b"
+            style={{
+              background:
+                'radial-gradient(circle at 12% 0%, rgba(255,107,53,0.22) 0%, transparent 55%)',
+            }}
+            className="pointer-events-none absolute inset-0"
           />
 
           {/* ================= MAIN MENU VIEW ================= */}

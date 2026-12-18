@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown,
@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { DEFAULT_COVER_URL } from '../data/mockData';
-import { usePlayer } from '../context/PlayerContext';
+import { usePlaybackTime, usePlayer } from '../context/PlayerContext';
 import { hexToRgba } from '../utils/colorExtractor';
 import { MarqueeText } from '../components/MarqueeText';
 import { EqualizerBars } from '../components/EqualizerBars';
@@ -48,8 +48,6 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
   const {
     currentTrack,
     isPlaying,
-    currentTime,
-    duration,
     dominantColor,
     queue,
     isShuffle,
@@ -82,6 +80,7 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
     showToast,
     liveCatalog,
   } = usePlayer();
+  const { currentTime, duration } = usePlaybackTime();
 
   const hasAmbientActive = ambient.rain > 0 || ambient.vinyl > 0 || ambient.wind > 0;
   const hasTimerActive = sleepTimerMode !== 'off';
@@ -93,6 +92,19 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
   const [scrubTime, setScrubTime] = useState<number | null>(null);
 
   const scrubberRef = useRef<HTMLDivElement>(null);
+
+  // Reset dislike state when switching songs & lock background page scroll
+  useEffect(() => {
+    setDisliked(false);
+  }, [currentTrack.id]);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
 
   const liked = isLiked(currentTrack.id);
   const displayTime = isScrubbing && scrubTime !== null ? scrubTime : currentTime;
@@ -119,21 +131,21 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
     setIsScrubbing(true);
     const t = calcTimeFromClientX(e.clientX);
     setScrubTime(t);
-    seek(t);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isScrubbing) return;
     const t = calcTimeFromClientX(e.clientX);
     setScrubTime(t);
-    seek(t);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isScrubbing) return;
     e.currentTarget.releasePointerCapture(e.pointerId);
+    const finalTime = calcTimeFromClientX(e.clientX);
     setIsScrubbing(false);
     setScrubTime(null);
+    seek(finalTime);
   };
 
   return (

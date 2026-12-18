@@ -32,7 +32,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab }) 
       />
 
       {/* Floating iOS Translucent Pill Dock */}
-      <div className="pointer-events-auto relative h-[64px] p-1.5 rounded-full bg-[#16161a]/75 backdrop-blur-2xl border border-white/[0.16] shadow-[0_12px_36px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-around gap-1">
+      <div className="pointer-events-auto relative h-[64px] p-1.5 rounded-full bg-[#16161a]/86 backdrop-blur-lg border border-white/[0.16] shadow-[0_12px_36px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-around gap-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
