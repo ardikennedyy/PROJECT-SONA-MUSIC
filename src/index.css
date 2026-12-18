@@ -107,18 +107,6 @@
   animation: smartShimmer 2.4s ease-in-out infinite;
 }
 
-/* Ultra-light GPU splash logo entrance */
-@keyframes splashLogoIn {
-  0% {
-    opacity: 0;
-    transform: translate3d(58px, 0, 0) scale(0.72);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(58px, 0, 0) scale(1);
-  }
-}
-
 /* Marquee scrolling animation */
 @keyframes marqueeScroll {
   0%, 15% {
