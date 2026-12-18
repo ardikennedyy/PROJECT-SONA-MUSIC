@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -88,7 +88,7 @@ const IOS_DOCK_CARD =
 const IOS_DOCK_PILL =
   'rounded-full bg-[#1a1a22]/80 backdrop-blur-2xl border border-white/[0.16] shadow-[0_8px_24px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.16)]';
 const IOS_DOCK_ICON_BTN =
-  'w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center active:scale-95 transition-all shrink-0';
+  'w-10 h-10 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-center active:scale-95 transition-all shrink-0';
 const IOS_DOCK_INPUT =
   'w-full bg-black/35 backdrop-blur-xl border border-white/[0.14] rounded-2xl px-4 py-2.5 text-[14px] text-white placeholder:text-white/35 focus:outline-none focus:border-[#FF6B35]/75 focus:bg-black/45 transition-all';
 
@@ -264,24 +264,63 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ onOpenPlaylist }) 
 
   const closeDrawer = () => setIsProfileOpen(false);
 
+  // Lock background scroll & support Escape key while overlay sidebar is open
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setView((curr) => {
+        if (curr === 'edit-profile') return 'profile';
+        if (curr !== 'menu') return 'menu';
+        setIsProfileOpen(false);
+        return curr;
+      });
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [setIsProfileOpen]);
+
   return (
     <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sidebar profil sona"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.18 }}
+      transition={{ duration: 0.2 }}
       onClick={closeDrawer}
-      className="fixed inset-0 z-[65] bg-black/70 backdrop-blur-md flex justify-center"
+      className="fixed inset-0 z-[90] bg-black/58 backdrop-blur-[6px] flex justify-center"
     >
-      <div className="w-full max-w-md h-full flex justify-start p-2.5">
+      <div className="w-full max-w-md h-full flex justify-start p-2.5 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-[calc(10px+env(safe-area-inset-bottom,0px))]">
         <motion.aside
-          initial={{ x: '-105%', opacity: 0.85 }}
+          initial={{ x: '-108%', opacity: 0.9 }}
           animate={{ x: 0, opacity: 1 }}
-          exit={{ x: '-105%', opacity: 0.85 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+          exit={{ x: '-108%', opacity: 0.9 }}
+          transition={{ type: 'spring', stiffness: 370, damping: 35, mass: 0.9 }}
+          drag="x"
+          dragDirectionLock
+          dragConstraints={{ left: -340, right: 0 }}
+          dragElastic={{ left: 0.12, right: 0.04 }}
+          onDragEnd={(_, info) => {
+            if (info.offset.x < -75 || info.velocity.x < -380) {
+              closeDrawer();
+            }
+          }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-[92%] max-w-[376px] h-full rounded-[32px] bg-[#111116]/82 backdrop-blur-2xl border border-white/[0.16] flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-hidden"
+          className="relative w-[82%] max-w-[338px] h-full rounded-[32px] bg-[#121218]/86 backdrop-blur-2xl border border-white/[0.18] flex flex-col shadow-[0_28px_72px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.2)] overflow-hidden will-change-transform"
         >
+          {/* Subtle Right-Edge Swipe Handle Indicator */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 z-30 w-1 h-12 rounded-full bg-white/20"
+          />
           {/* Ambient Glow Layer inside iOS Glass Drawer */}
           <div
             aria-hidden="true"

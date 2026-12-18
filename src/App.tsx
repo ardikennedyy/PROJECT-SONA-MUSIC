@@ -79,54 +79,61 @@ const SonaAppShell: React.FC = () => {
   return (
     <div className="min-h-screen w-full bg-[#05070a] flex justify-center">
       <div className="w-full max-w-md min-h-screen bg-[#08080b] relative shadow-[0_0_80px_rgba(0,0,0,0.85)]">
-        {/* Keep Primary Tabs Mounted for Instant 0ms Switching (Zero Black Screen / Reload) */}
-        <div className={!isDetailOpen && activeTab === 'home' ? 'block' : 'hidden'}>
-          <HomeScreen
-            onOpenPlaylist={handleOpenPlaylist}
-            onOpenSearch={() => handleSelectTab('search')}
-          />
-        </div>
-        <div className={!isDetailOpen && activeTab === 'search' ? 'block' : 'hidden'}>
-          <SearchScreen onOpenPlaylist={handleOpenPlaylist} />
-        </div>
-        <div className={!isDetailOpen && activeTab === 'library' ? 'block' : 'hidden'}>
-          <LibraryScreen onOpenPlaylist={handleOpenPlaylist} />
-        </div>
-
-        {/* Detail Screens with Silky Native Slide Transition */}
-        {activeArtistName && (
-          <motion.div
-            key={`artist-${activeArtistName}`}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="will-change-transform"
-          >
-            <ArtistProfileScreen
-              artistName={activeArtistName}
-              onBack={() => setActiveArtistName(null)}
-              onOpenArtist={handleOpenArtist}
+        {/* Underlying App Shell subtly recedes when Sidebar Overlay is open for native depth */}
+        <div
+          className={`min-h-screen transition-[transform,filter] duration-300 ease-out origin-right ${
+            isProfileOpen ? 'scale-[0.97] brightness-[0.82]' : ''
+          }`}
+        >
+          {/* Keep Primary Tabs Mounted for Instant 0ms Switching (Zero Black Screen / Reload) */}
+          <div className={!isDetailOpen && activeTab === 'home' ? 'block' : 'hidden'}>
+            <HomeScreen
               onOpenPlaylist={handleOpenPlaylist}
+              onOpenSearch={() => handleSelectTab('search')}
             />
-          </motion.div>
-        )}
+          </div>
+          <div className={!isDetailOpen && activeTab === 'search' ? 'block' : 'hidden'}>
+            <SearchScreen onOpenPlaylist={handleOpenPlaylist} />
+          </div>
+          <div className={!isDetailOpen && activeTab === 'library' ? 'block' : 'hidden'}>
+            <LibraryScreen onOpenPlaylist={handleOpenPlaylist} />
+          </div>
 
-        {!activeArtistName && activePlaylistId && (
-          <motion.div
-            key={`playlist-${activePlaylistId}`}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="will-change-transform"
-          >
-            <PlaylistDetailScreen
-              playlistId={activePlaylistId}
-              onBack={() => setActivePlaylistId(null)}
-            />
-          </motion.div>
-        )}
+          {/* Detail Screens with Silky Native Slide Transition */}
+          {activeArtistName && (
+            <motion.div
+              key={`artist-${activeArtistName}`}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="will-change-transform"
+            >
+              <ArtistProfileScreen
+                artistName={activeArtistName}
+                onBack={() => setActiveArtistName(null)}
+                onOpenArtist={handleOpenArtist}
+                onOpenPlaylist={handleOpenPlaylist}
+              />
+            </motion.div>
+          )}
 
-        {/* Global Floating Mini-Player & Bottom Navigation */}
+          {!activeArtistName && activePlaylistId && (
+            <motion.div
+              key={`playlist-${activePlaylistId}`}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="will-change-transform"
+            >
+              <PlaylistDetailScreen
+                playlistId={activePlaylistId}
+                onBack={() => setActivePlaylistId(null)}
+              />
+            </motion.div>
+          )}
+        </div>
+
+        {/* Global Floating Mini-Player & Bottom Navigation (kept at viewport root for true fixed positioning) */}
         <MiniPlayer />
         <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} />
 
