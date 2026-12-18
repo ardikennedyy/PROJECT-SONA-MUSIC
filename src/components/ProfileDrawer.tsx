@@ -60,7 +60,7 @@ function compressAvatarImage(file: File): Promise<string> {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const size = 256;
+        const size = 160;
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -73,7 +73,7 @@ function compressAvatarImage(file: File): Promise<string> {
         const sx = (img.width - minSide) / 2;
         const sy = (img.height - minSide) / 2;
         ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        resolve(canvas.toDataURL('image/jpeg', 0.82));
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
       };
       img.onerror = () => reject(new Error('Gagal membaca gambar'));
       img.src = reader.result as string;

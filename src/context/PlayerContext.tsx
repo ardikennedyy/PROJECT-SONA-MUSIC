@@ -65,6 +65,33 @@ const DEFAULT_USER_PROFILE: UserProfile = {
 export type CloudSyncStatus = 'offline' | 'syncing' | 'synced' | 'error';
 
 const STORAGE_KEY = 'sona_music_state_v1';
+const PROFILE_STORAGE_KEY = 'sona_user_profile_v1';
+
+function stripHeavyTrackFields(track: Track): Track {
+  return {
+    ...track,
+    lyrics: [],
+  };
+}
+
+function loadPersistedProfile(fallback?: Partial<UserProfile>): UserProfile {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<UserProfile>;
+      return {
+        ...DEFAULT_USER_PROFILE,
+        ...parsed,
+      };
+    }
+  } catch {
+    // Ignore parse errors
+  }
+  return {
+    ...DEFAULT_USER_PROFILE,
+    ...(fallback ?? {}),
+  };
+}
 
 interface PersistedState {
   likedTrackIds?: string[];
@@ -383,10 +410,9 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     initial.privateSession ?? false
   );
   const [authUser, setAuthUser] = useState<AuthUserInfo | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile>(() => ({
-    ...DEFAULT_USER_PROFILE,
-    ...(initial.userProfile ?? {}),
-  }));
+  const [userProfile, setUserProfile] = useState<UserProfile>(() =>
+    loadPersistedProfile(initial.userProfile)
+  );
   const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>('offline');
   const cloudHydratedRef = useRef(false);
 
@@ -466,11 +492,11 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const { error } = await supabase.from('user_music_state').upsert(
         {
           user_id: userId,
-          display_name: displayName || authUser?.displayName || 'sona Listener',
+          display_name: displayName || userProfile.displayName || authUser?.displayName || 'sona Listener',
           liked_track_ids: likedTrackIds,
           followed_artists: followedArtists,
           custom_playlists: customPlaylists,
-          saved_online_tracks: savedOnlineTracks,
+          saved_online_tracks: savedOnlineTracks.slice(0, 40).map(stripHeavyTrackFields),
           play_history: playHistory,
           play_counts: playCounts,
           audio_effects: audioEffects,
@@ -483,6 +509,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     },
     [
       authUser?.displayName,
+      userProfile.displayName,
       likedTrackIds,
       followedArtists,
       customPlaylists,
@@ -532,16 +559,43 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   useEffect(() => {
     let active = true;
+    const hydrateUserFromSession = (u: {
+      id: string;
+      email?: string;
+      user_metadata?: Record<string, unknown>;
+    }) => {
+      const meta = u.user_metadata || {};
+      const metaName = typeof meta.display_name === 'string' ? meta.display_name.trim() : '';
+      const metaHandle = typeof meta.handle === 'string' ? meta.handle.trim() : '';
+      const metaBio = typeof meta.bio === 'string' ? meta.bio.trim() : '';
+      const metaAvatar = typeof meta.avatar_url === 'string' ? meta.avatar_url.trim() : '';
+
+      const name = metaName || u.email?.split('@')[0] || 'sona Listener';
+      setAuthUser({ id: u.id, email: u.email || '', displayName: name });
+
+      if (metaName || metaHandle || metaBio || metaAvatar) {
+        setUserProfile((prev) => {
+          const merged: UserProfile = {
+            displayName: metaName || prev.displayName,
+            handle: metaHandle || prev.handle,
+            bio: metaBio || prev.bio,
+            avatarUrl: metaAvatar || prev.avatarUrl,
+          };
+          try {
+            localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(merged));
+          } catch {
+            // Ignore
+          }
+          return merged;
+        });
+      }
+      loadStateFromCloud(u.id);
+    };
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!active) return;
       if (session?.user) {
-        const u = session.user;
-        const name =
-          (u.user_metadata?.display_name as string | undefined) ||
-          u.email?.split('@')[0] ||
-          'sona Listener';
-        setAuthUser({ id: u.id, email: u.email || '', displayName: name });
-        loadStateFromCloud(u.id);
+        hydrateUserFromSession(session.user);
       } else {
         setAuthUser(null);
         setCloudSyncStatus('offline');
@@ -552,13 +606,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        const u = session.user;
-        const name =
-          (u.user_metadata?.display_name as string | undefined) ||
-          u.email?.split('@')[0] ||
-          'sona Listener';
-        setAuthUser({ id: u.id, email: u.email || '', displayName: name });
-        loadStateFromCloud(u.id);
+        hydrateUserFromSession(session.user);
       } else {
         cloudHydratedRef.current = false;
         setAuthUser(null);
@@ -600,24 +648,29 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       password: string,
       displayName: string
     ): Promise<{ error?: string }> => {
-      const cleanName = displayName.trim() || email.split('@')[0];
+      const cleanName = displayName.trim() || userProfile.displayName || email.split('@')[0];
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
-          data: { display_name: cleanName },
+          data: {
+            display_name: cleanName,
+            handle: userProfile.handle,
+            bio: userProfile.bio,
+            avatar_url: userProfile.avatarUrl,
+          },
         },
       });
       if (error) return { error: error.message };
       if (data.user && data.session) {
         await pushStateToCloud(data.user.id, cleanName);
-        showToast('Akun dibuat & data tersinkron ke Cloud!');
+        showToast('Akun dibuat & profil + data tersinkron ke Cloud!');
       } else {
         showToast('Akun dibuat! Cek email untuk konfirmasi.');
       }
       return {};
     },
-    [pushStateToCloud, showToast]
+    [pushStateToCloud, showToast, userProfile]
   );
 
   const signOutAccount = useCallback(async () => {
@@ -649,38 +702,62 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       setUserProfile(next);
 
+      // Immediately write profile to its own dedicated lightweight localStorage key
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+
       if (authUser) {
         setAuthUser((prev) => (prev ? { ...prev, displayName: next.displayName } : prev));
         try {
-          await supabase.auth.updateUser({ data: { display_name: next.displayName } });
-          await supabase
-            .from('user_music_state')
-            .update({ display_name: next.displayName, updated_at: new Date().toISOString() })
-            .eq('user_id', authUser.id);
+          await supabase.auth.updateUser({
+            data: {
+              display_name: next.displayName,
+              handle: next.handle,
+              bio: next.bio,
+              avatar_url: next.avatarUrl,
+            },
+          });
+          await pushStateToCloud(authUser.id, next.displayName);
+          showToast('Profil tersimpan & tersinkron ke Supabase Cloud!');
+          return;
         } catch {
           // Local update already succeeded
         }
       }
-      showToast('Profil berhasil diperbarui');
+      showToast('Profil tersimpan di perangkat ini');
     },
-    [authUser, showToast, userProfile]
+    [authUser, pushStateToCloud, showToast, userProfile]
   );
 
-  // Persist state automatically to localStorage
+  // Persist userProfile independently so it is never affected by track cache size
+  useEffect(() => {
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [userProfile]);
+
+  // Persist state automatically to localStorage (strip heavy lyrics to prevent quota overflow)
   useEffect(() => {
     try {
       const payload: PersistedState = {
         likedTrackIds,
         followedArtists,
         customPlaylists,
-        savedOnlineTracks,
+        savedOnlineTracks: savedOnlineTracks.slice(0, 40).map(stripHeavyTrackFields),
         playHistory,
         playCounts,
         audioEffects,
         privateSession,
         userProfile,
         lastPlayedTrack:
-          hasActiveTrack && currentTrack.id !== 'sona-loading' ? currentTrack : undefined,
+          hasActiveTrack && currentTrack.id !== 'sona-loading'
+            ? stripHeavyTrackFields(currentTrack)
+            : undefined,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
