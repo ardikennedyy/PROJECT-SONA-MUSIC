@@ -113,19 +113,19 @@ const SonaAppShell: React.FC = () => {
             isProfileOpen ? 'scale-[0.97] brightness-[0.82]' : ''
           }`}
         >
-          {/* Keep Primary Tabs Mounted for Instant 0ms Switching (Zero Black Screen / Reload) */}
-          <div className={!isDetailOpen && activeTab === 'home' ? 'block' : 'hidden'}>
+          {/* Render ONLY the active tab (cuts DOM & RAM usage by ~66% on budget phones) */}
+          {!isDetailOpen && activeTab === 'home' && (
             <HomeScreen
               onOpenPlaylist={handleOpenPlaylist}
               onOpenSearch={() => handleSelectTab('search')}
             />
-          </div>
-          <div className={!isDetailOpen && activeTab === 'search' ? 'block' : 'hidden'}>
+          )}
+          {!isDetailOpen && activeTab === 'search' && (
             <SearchScreen onOpenPlaylist={handleOpenPlaylist} />
-          </div>
-          <div className={!isDetailOpen && activeTab === 'library' ? 'block' : 'hidden'}>
+          )}
+          {!isDetailOpen && activeTab === 'library' && (
             <LibraryScreen onOpenPlaylist={handleOpenPlaylist} />
-          </div>
+          )}
 
           {/* Detail Screens with Silky Native Slide Transition */}
           <Suspense fallback={null}>

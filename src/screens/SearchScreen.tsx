@@ -252,43 +252,36 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({ onOpenPlaylist }) =>
       {/* Living ambient orbs that follow the playing song */}
       <AmbientOrbs color={dominantColor} />
 
-      {/* Floating iOS Dock Top Navbar + Search Pill (Unified with Home & Library) */}
-      <header className="sticky top-0 z-30 px-3 pt-3 pb-2 space-y-2.5 pointer-events-none">
-        <div className="relative pointer-events-auto">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-3 -bottom-2 h-8 rounded-full bg-[#FF6B35]/15 blur-2xl"
-          />
-          <div className="relative h-[56px] px-2.5 rounded-full bg-[#16161a]/75 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_30px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-between">
-            <div className="flex items-center gap-2.5 pl-0.5">
-              <motion.button
-                type="button"
-                aria-label="Open profile and settings"
-                whileTap={{ scale: 0.9 }}
-                onClick={() => setIsProfileOpen(true)}
-                className="relative shrink-0 w-9 h-9 rounded-full ring-2 ring-white/20 hover:ring-[#FF6B35]/70 transition-all"
-              >
-                <img
-                  src={userProfile.avatarUrl}
-                  alt={userProfile.displayName}
-                  className="w-full h-full rounded-full object-cover"
-                />
-                {privateSession && (
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF6B35] ring-2 ring-[#16161a]" />
-                )}
-              </motion.button>
-              <h1 className="text-[19px] font-extrabold text-white tracking-tight leading-none">
-                Explore
-              </h1>
-            </div>
-            <span className="px-3 py-1 rounded-full bg-white/[0.1] border border-white/[0.16] text-[10.5px] font-bold text-[#FF8A5B] tracking-wide">
-              FULL CATALOG
-            </span>
+      {/* Full-Width Edge-to-Edge Top Navbar + Search Bar (Ultra-Clean & Low-GPU) */}
+      <header className="sticky top-0 z-30 w-full bg-[#08080b]/94 border-b border-white/[0.08] px-4 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-2.5 space-y-2.5">
+        <div className="h-[46px] flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Open profile and settings"
+              onClick={() => setIsProfileOpen(true)}
+              className="relative shrink-0 w-9 h-9 rounded-full ring-1 ring-white/25 active:scale-95 transition-transform"
+            >
+              <img
+                src={userProfile.avatarUrl}
+                alt={userProfile.displayName}
+                className="w-full h-full rounded-full object-cover"
+              />
+              {privateSession && (
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF6B35] ring-2 ring-[#08080b]" />
+              )}
+            </button>
+            <h1 className="text-[20px] font-extrabold text-white tracking-tight leading-none">
+              Explore
+            </h1>
           </div>
+          <span className="px-2.5 py-1 rounded-full bg-[#FF6B35]/15 text-[10.5px] font-bold text-[#FF8A5B] tracking-wide">
+            FULL CATALOG
+          </span>
         </div>
 
-        {/* Floating Frosted Search Pill Bar */}
-        <div className="pointer-events-auto flex items-center gap-2.5 w-full bg-[#16161a]/80 backdrop-blur-2xl focus-within:bg-[#1e1e24]/90 border border-white/[0.14] focus-within:border-[#FF6B35]/60 text-white rounded-full px-3.5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all">
+        {/* Clean Full-Width Search Pill Bar */}
+        <div className="flex items-center gap-2.5 w-full bg-[#16161c] focus-within:bg-[#1e1e26] border border-white/[0.12] focus-within:border-[#FF6B35]/65 text-white rounded-full px-3.5 py-2.5 transition-colors">
           {isSearchFocused || query || selectedGenre ? (
             <button
               type="button"

@@ -135,6 +135,7 @@ export const ExpandedLyricsModal: React.FC = () => {
   const progressPct = duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0;
 
   const activeIndex = useMemo(() => {
+    if (!isLyricsSynced) return -1;
     const lyrics = currentTrack.lyrics;
     if (lyrics.length === 0) return -1;
     // Keep activeIndex at -1 during song intro before the first vocal line starts
@@ -145,7 +146,7 @@ export const ExpandedLyricsModal: React.FC = () => {
       else break;
     }
     return idx;
-  }, [currentTrack.lyrics, syncedTime]);
+  }, [currentTrack.lyrics, syncedTime, isLyricsSynced]);
 
   useEffect(() => {
     if (activeIndex < 0 && listRef.current) {
@@ -237,9 +238,13 @@ export const ExpandedLyricsModal: React.FC = () => {
               </p>
               <p className="text-[11px] text-white/70 truncate leading-tight mt-0.5 flex items-center gap-1.5">
                 <span className="truncate">{currentTrack.artist}</span>
-                {isLyricsSynced && (
+                {isLyricsSynced ? (
                   <span className="shrink-0 px-1.5 py-0.2 rounded-full bg-[#FF6B35]/20 text-[#FF6B35] text-[9px] font-extrabold tracking-wide">
                     LIVE SYNC
+                  </span>
+                ) : (
+                  <span className="shrink-0 px-1.5 py-0.2 rounded-full bg-white/10 text-white/70 text-[9px] font-bold tracking-wide">
+                    LIRIK TEKS
                   </span>
                 )}
               </p>
@@ -322,35 +327,42 @@ export const ExpandedLyricsModal: React.FC = () => {
             </div>
           ) : (
             <>
-              {/* Musical Intro Indicator before vocal line 1 starts */}
-              {activeIndex === -1 && currentTrack.lyrics.length > 0 && currentTrack.lyrics[0].time > 1.5 && (
-                <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.08] border border-white/[0.12] backdrop-blur-xl">
-                  <span className="flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:0ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:150ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:300ms]" />
-                  </span>
-                  <span className="text-[12px] font-semibold text-white/75">
-                    Intro musik • lirik mulai di {formatTime(Math.max(0, currentTrack.lyrics[0].time - syncOffset))}
-                  </span>
-                </div>
-              )}
+              {/* Musical Intro Indicator before vocal line 1 starts (synced lyrics only) */}
+              {isLyricsSynced &&
+                activeIndex === -1 &&
+                currentTrack.lyrics.length > 0 &&
+                currentTrack.lyrics[0].time > 1.5 && (
+                  <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.08] border border-white/[0.12]">
+                    <span className="flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:0ms]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:150ms]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-bounce [animation-delay:300ms]" />
+                    </span>
+                    <span className="text-[12px] font-semibold text-white/75">
+                      Intro musik • lirik mulai di {formatTime(Math.max(0, currentTrack.lyrics[0].time - syncOffset))}
+                    </span>
+                  </div>
+                )}
 
               {currentTrack.lyrics.map((line, idx) => {
-                const isActive = idx === activeIndex;
-                const isPast = activeIndex >= 0 && idx < activeIndex;
+                const isActive = isLyricsSynced && idx === activeIndex;
+                const isPast = isLyricsSynced && activeIndex >= 0 && idx < activeIndex;
                 return (
                   <button
                     key={`${line.time}-${idx}`}
                     ref={isActive ? activeRef : undefined}
                     type="button"
-                    onClick={() => seek(Math.max(0, line.time - syncOffset))}
-                    className={`block w-full text-left font-display text-[23px] leading-[1.35] tracking-[-0.02em] transition-all duration-300 cursor-pointer ${
-                      isActive
-                        ? 'text-white font-extrabold scale-[1.02] origin-left drop-shadow-[0_2px_16px_rgba(255,255,255,0.28)]'
-                        : isPast
-                          ? 'text-white/45 hover:text-white/80 font-bold'
-                          : 'text-white/30 hover:text-white/75 font-bold'
+                    onClick={() => {
+                      if (isLyricsSynced) seek(Math.max(0, line.time - syncOffset));
+                    }}
+                    className={`block w-full text-left font-display text-[21px] leading-[1.4] tracking-[-0.015em] transition-colors duration-200 ${
+                      !isLyricsSynced
+                        ? 'text-white/90 font-semibold cursor-default'
+                        : isActive
+                          ? 'text-white font-extrabold cursor-pointer'
+                          : isPast
+                            ? 'text-white/45 hover:text-white/80 font-bold cursor-pointer'
+                            : 'text-white/30 hover:text-white/75 font-bold cursor-pointer'
                     }`}
                   >
                     {line.text}

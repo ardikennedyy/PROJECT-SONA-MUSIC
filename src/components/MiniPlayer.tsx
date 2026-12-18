@@ -55,7 +55,7 @@ export const MiniPlayer: React.FC = () => {
           if (didSwipeRef.current) return;
           setIsNowPlayingOpen(true);
         }}
-        className="relative h-[64px] rounded-full bg-[#16161a]/88 backdrop-blur-lg border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.18)] overflow-hidden cursor-pointer select-none"
+        className="relative h-[62px] rounded-full bg-[#16161c]/96 border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden cursor-pointer select-none"
       >
         {/* Song-colour living glow */}
         <div

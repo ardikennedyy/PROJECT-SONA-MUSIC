@@ -12,6 +12,9 @@ import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import java.lang.ref.WeakReference;
 
@@ -25,6 +28,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         activeInstance = new WeakReference<>(this);
         EdgeToEdge.enable(this);
+        enableImmersiveFullscreen();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -105,10 +109,35 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void enableImmersiveFullscreen() {
+        try {
+            WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+            WindowInsetsControllerCompat controller =
+                    WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            if (controller != null) {
+                controller.hide(WindowInsetsCompat.Type.statusBars());
+                controller.setSystemBarsBehavior(
+                        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                );
+            }
+        } catch (Exception ignored) {
+            // Ignore on unsupported devices
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            enableImmersiveFullscreen();
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
         activeInstance = new WeakReference<>(this);
+        enableImmersiveFullscreen();
         configureWebViewForBackgroundAudio();
     }
 

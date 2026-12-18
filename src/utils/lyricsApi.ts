@@ -333,10 +333,21 @@ function scoreCandidate(
     }
   }
 
-  // Must have at least decent title similarity to prevent completely wrong songs
-  if (bestTitleScore < 0.35) return -50;
+  // STRICT relevance guard: never return lyrics from a completely different song or artist!
+  if (bestTitleScore < 0.65) return -100;
+  if (query.artistName && bestArtistScore < 0.45) return -100;
 
-  let score = bestTitleScore * 100 + bestArtistScore * 65;
+  // Guard against wrong-language script mismatches (e.g. Japanese/Cyrillic/Arabic lyrics for Latin title)
+  const queryIsLatin = /^[a-z0-9\s'’.,!?-]+$/i.test(query.trackName);
+  const sampleLyrics = (item.syncedLyrics || item.plainLyrics || '').slice(0, 240);
+  if (queryIsLatin && sampleLyrics.length > 30) {
+    const nonLatinCount = (sampleLyrics.match(/[\u0400-\u04FF\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/g) || []).length;
+    if (nonLatinCount / sampleLyrics.length > 0.35 && !/k-?pop|bts|blackpink|newjeans|aespa|ive|twice|seventeen|stray kids|jungkook|jennie|ros[eé]|lisa|yoasobi|ado|kenshi/i.test(`${query.trackName} ${query.artistName}`)) {
+      return -100;
+    }
+  }
+
+  let score = bestTitleScore * 110 + bestArtistScore * 80;
 
   // Strongly prefer real timestamped LRC lyrics
   if (hasSynced) score += 40;
@@ -372,7 +383,7 @@ function pickBestCandidate(
 
   const ranked = items
     .map((item) => ({ item, score: scoreCandidate(item, query, durationSec) }))
-    .filter((entry) => entry.score > 25)
+    .filter((entry) => entry.score >= 85)
     .sort((a, b) => b.score - a.score);
 
   return ranked[0]?.item ?? null;
@@ -445,16 +456,7 @@ export async function fetchSyncedLyricsForTrack(
       allItems.push(...altRes);
     }
 
-    // 5. Track name alone fallback
-    if (allItems.length === 0 && !signal?.aborted) {
-      const titleOnly = await queryLrcLibSearch(
-        new URLSearchParams({ q: query.trackName }),
-        signal
-      );
-      allItems.push(...titleOnly);
-    }
-
-    // Deduplicate by LRCLIB id
+    // Deduplicate by LRCLIB id (no blind title-only fallback that matches wrong artists!)
     const seen = new Set<number>();
     const uniqueItems = allItems.filter((item) => {
       if (seen.has(item.id)) return false;
@@ -499,9 +501,7 @@ export async function fetchSyncedLyricsForTrack(
 
   const notFound: FetchedLyricsResult = {
     lines: [
-      { time: 0, text: query.trackName || track.title },
-      { time: 4, text: query.artistName || track.artist },
-      { time: 10, text: 'Lirik tersinkronisasi belum tersedia untuk lagu ini.' },
+      { time: 0, text: 'Lirik akurat belum tersedia untuk lagu ini.' },
     ],
     isSynced: false,
     found: false,

@@ -25,14 +25,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab }) 
       style={{ bottom: 'calc(10px + env(safe-area-inset-bottom, 0px))' }}
       className="fixed left-3 right-3 max-w-[calc(28rem-1.5rem)] mx-auto z-50 pointer-events-none"
     >
-      {/* Subtle warm sona ambient glow underneath the floating iOS dock */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-4 -bottom-2 h-10 rounded-full bg-[#FF6B35]/20 blur-2xl"
-      />
-
-      {/* Floating iOS Translucent Pill Dock */}
-      <div className="pointer-events-auto relative h-[64px] p-1.5 rounded-full bg-[#16161a]/86 backdrop-blur-lg border border-white/[0.16] shadow-[0_12px_36px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-around gap-1">
+      {/* Floating iOS Translucent Pill Dock (Zero heavy GPU blur for smooth budget-phone scroll) */}
+      <div className="pointer-events-auto relative h-[62px] p-1.5 rounded-full bg-[#16161c]/95 border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-around gap-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

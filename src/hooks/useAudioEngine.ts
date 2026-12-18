@@ -492,7 +492,7 @@ export function useAudioEngine({
               onDurationChangeRef.current?.(info.duration);
             }
           }
-        }, 80);
+        }, 200);
 
         return () => {
           window.clearInterval(pollId);

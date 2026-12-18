@@ -167,84 +167,74 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({ onOpenPlaylist }) 
       {/* Living ambient orbs that follow the playing song */}
       <AmbientOrbs color={dominantColor} />
 
-      {/* Floating iOS Dock Top Navbar (Unified with Home & Explore) */}
-      <header className="sticky top-0 z-40 px-3 pt-3 pb-2 space-y-2.5 pointer-events-none">
-        <div className="relative pointer-events-auto">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-3 -bottom-2 h-8 rounded-full bg-[#FF6B35]/15 blur-2xl"
-          />
-          <div className="relative h-[56px] px-2.5 rounded-full bg-[#16161a]/75 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_30px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] flex justify-between items-center w-full">
-            <div className="flex items-center gap-2.5 pl-0.5">
-              <motion.button
-                type="button"
-                aria-label="Open profile and settings"
-                whileTap={{ scale: 0.9 }}
-                onClick={() => setIsProfileOpen(true)}
-                className="relative w-9 h-9 rounded-full shrink-0 ring-2 ring-white/20 hover:ring-[#FF6B35]/70 transition-all"
-              >
-                <img
-                  src={userProfile.avatarUrl}
-                  alt={userProfile.displayName}
-                  className="w-full h-full rounded-full object-cover"
-                />
-                {privateSession && (
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF6B35] ring-2 ring-[#16161a]" />
-                )}
-              </motion.button>
-              <h1 className="text-[19px] font-extrabold text-white tracking-tight leading-none">
-                Library
-              </h1>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg"
-                multiple
-                className="hidden"
-                onChange={(e) => {
-                  if (e.target.files && e.target.files.length > 0) {
-                    importLocalFiles(e.target.files);
-                    setActiveFilter('local');
-                    e.target.value = '';
-                  }
-                }}
+      {/* Full-Width Edge-to-Edge Top Navbar (Ultra-Clean & Low-GPU) */}
+      <header className="sticky top-0 z-40 w-full bg-[#08080b]/94 border-b border-white/[0.08] px-4 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-2.5 space-y-2">
+        <div className="h-[46px] flex justify-between items-center w-full">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Open profile and settings"
+              onClick={() => setIsProfileOpen(true)}
+              className="relative w-9 h-9 rounded-full shrink-0 ring-1 ring-white/25 active:scale-95 transition-transform"
+            >
+              <img
+                src={userProfile.avatarUrl}
+                alt={userProfile.displayName}
+                className="w-full h-full rounded-full object-cover"
               />
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.9 }}
-                aria-label="Import local audio files"
-                onClick={() => fileInputRef.current?.click()}
-                className="h-9 px-3 rounded-full bg-white/[0.08] border border-white/[0.12] hover:bg-white/[0.15] text-[12px] font-semibold text-white flex items-center gap-1.5 transition-colors shrink-0"
-                title="Import MP3 / WAV / FLAC"
-              >
-                <FolderUp className="w-3.5 h-3.5 text-[#FF6B35]" />
-                <span>Import</span>
-              </motion.button>
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.9 }}
-                aria-label="Search library"
-                onClick={() => {
-                  setShowSearch((prev) => !prev);
-                  setSearchQuery('');
-                }}
-                className="w-9 h-9 rounded-full bg-white/[0.08] border border-white/[0.12] text-white/85 hover:text-white hover:bg-white/[0.15] flex items-center justify-center transition-colors shrink-0"
-              >
-                {showSearch ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
-              </motion.button>
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.9 }}
-                onClick={() => setShowCreateModal(true)}
-                className="h-9 px-3 rounded-full bg-[#FF6B35] text-white text-[12px] font-bold flex items-center gap-1 shadow-[0_3px_12px_rgba(255,107,53,0.4)] shrink-0"
-              >
-                <Plus className="w-4 h-4" />
-                <span>New</span>
-              </motion.button>
-            </div>
+              {privateSession && (
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF6B35] ring-2 ring-[#08080b]" />
+              )}
+            </button>
+            <h1 className="text-[20px] font-extrabold text-white tracking-tight leading-none">
+              Library
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                  importLocalFiles(e.target.files);
+                  setActiveFilter('local');
+                  e.target.value = '';
+                }
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Import local audio files"
+              onClick={() => fileInputRef.current?.click()}
+              className="h-8 px-3 rounded-full bg-[#18181f] border border-white/[0.1] hover:bg-white/[0.12] text-[12px] font-semibold text-white flex items-center gap-1.5 active:scale-95 transition-all shrink-0"
+              title="Import MP3 / WAV / FLAC"
+            >
+              <FolderUp className="w-3.5 h-3.5 text-[#FF6B35]" />
+              <span>Import</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Search library"
+              onClick={() => {
+                setShowSearch((prev) => !prev);
+                setSearchQuery('');
+              }}
+              className="w-9 h-9 rounded-full text-white/80 hover:text-white hover:bg-white/[0.08] flex items-center justify-center active:scale-90 transition-all shrink-0"
+            >
+              {showSearch ? <X className="w-4 h-4" /> : <Search className="w-[18px] h-[18px]" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="h-8 px-3 rounded-full bg-[#FF6B35] text-white text-[12px] font-bold flex items-center gap-1 active:scale-95 transition-transform shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New</span>
+            </button>
           </div>
         </div>
 
