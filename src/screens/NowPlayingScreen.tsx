@@ -154,7 +154,7 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
       animate={{ y: 0 }}
       exit={{ y: '100%' }}
       transition={{ type: 'spring', stiffness: 300, damping: 32, mass: 0.9 }}
-      className="fixed inset-0 z-50 max-w-md mx-auto flex flex-col bg-[#080808] overflow-hidden"
+      className="fixed inset-0 h-[100dvh] z-50 max-w-md mx-auto flex flex-col bg-[#080808] overflow-hidden"
     >
       {/* Solid Opaque Base + Smooth Adaptive Color Gradient Layer (prevents any bleed-through) */}
       <div
@@ -177,9 +177,9 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
             setIsNowPlayingOpen(false);
           }
         }}
-        className="relative z-10 px-3 pt-3 pb-1 shrink-0 touch-none cursor-grab active:cursor-grabbing"
+        className="relative z-10 px-3 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-1 shrink-0 touch-none cursor-grab active:cursor-grabbing"
       >
-        <div className="h-[54px] px-2 rounded-full bg-[#16161a]/65 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-between">
+        <div className="h-[52px] px-2 rounded-full bg-[#16161a]/75 backdrop-blur-lg border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-between">
           <button
             type="button"
             aria-label="Minimize player"
@@ -241,10 +241,10 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
         </div>
       </motion.header>
 
-      {/* Main Player Body */}
-      <div className="relative z-10 flex-1 flex flex-col justify-between px-6 pt-2 pb-4 overflow-y-auto no-scrollbar">
-        {/* Swipeable Square Cover Art with Smooth Track Transitions */}
-        <div className="my-auto py-3 flex items-center justify-center">
+      {/* Main Player Body — responsive for compact & tall mobile screens */}
+      <div className="relative z-10 flex-1 min-h-0 flex flex-col justify-between px-5 pt-1 pb-2 overflow-y-auto no-scrollbar">
+        {/* Swipeable Square Cover Art (clamped so controls & lyrics dock always fit on mobile) */}
+        <div className="my-auto py-2 flex items-center justify-center">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentTrack.id}
@@ -262,11 +262,11 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
               }}
               style={{
                 boxShadow: isPlaying
-                  ? `0 24px 64px ${hexToRgba(dominantColor, 0.6)}, 0 0 0 1px rgba(255,255,255,0.06)`
-                  : '0 22px 56px rgba(0,0,0,0.72)',
+                  ? `0 20px 56px ${hexToRgba(dominantColor, 0.58)}, 0 0 0 1px rgba(255,255,255,0.06)`
+                  : '0 18px 48px rgba(0,0,0,0.72)',
                 transition: 'box-shadow 0.8s ease',
               }}
-              className="w-full aspect-square rounded-2xl overflow-hidden bg-[#141414] relative cursor-grab active:cursor-grabbing select-none"
+              className="w-full max-w-[min(76vw,300px)] aspect-square rounded-2xl overflow-hidden bg-[#141414] relative cursor-grab active:cursor-grabbing select-none"
             >
               <img
                 src={currentTrack.coverUrl}
@@ -335,8 +335,8 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
           </button>
         </div>
 
-        {/* Horizontal Action Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mb-5 -mx-1 px-1">
+        {/* Horizontal Action Pills (compact so Like, Save, Lirik all fit on 360px phones) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3.5 -mx-1 px-1">
           <div className="flex items-center rounded-full bg-white/[0.11] shrink-0">
             <motion.button
               type="button"
@@ -345,16 +345,16 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
                 setDisliked(false);
                 toggleLike(currentTrack.id, currentTrack);
               }}
-              className="flex items-center gap-1.5 pl-3.5 pr-3 py-1.5 text-[13px] font-semibold text-white"
+              className="flex items-center gap-1.5 pl-3 pr-2.5 py-1.5 text-[12.5px] font-semibold text-white"
             >
               <ThumbsUp
-                className={`w-4 h-4 transition-transform ${
+                className={`w-3.5 h-3.5 transition-transform ${
                   liked ? 'fill-[#FF6B35] text-[#FF6B35] scale-110' : 'text-white/85'
                 }`}
               />
               <span>{liked ? '14K' : '13.9K'}</span>
             </motion.button>
-            <div className="w-px h-4 bg-white/15" />
+            <div className="w-px h-3.5 bg-white/15" />
             <button
               type="button"
               aria-label="Dislike"
@@ -362,28 +362,28 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
                 setDisliked((d) => !d);
                 showToast(disliked ? 'Dislike removed' : 'We’ll tune your recommendations');
               }}
-              className="pl-2.5 pr-3 py-1.5 text-white/85 hover:text-white active:scale-90 transition-transform"
+              className="pl-2 pr-2.5 py-1.5 text-white/85 hover:text-white active:scale-90 transition-transform"
             >
-              <ThumbsDown className={`w-4 h-4 ${disliked ? 'fill-white text-white' : ''}`} />
+              <ThumbsDown className={`w-3.5 h-3.5 ${disliked ? 'fill-white text-white' : ''}`} />
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => openSaveToPlaylist(currentTrack)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.11] hover:bg-white/[0.18] text-[13px] font-semibold text-white shrink-0 active:scale-95 transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.11] hover:bg-white/[0.18] text-[12.5px] font-semibold text-white shrink-0 active:scale-95 transition-all"
           >
-            <ListPlus className="w-4 h-4" />
+            <ListPlus className="w-3.5 h-3.5" />
             Save
           </button>
 
           <button
             type="button"
             onClick={() => setIsLyricsExpanded(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.11] hover:bg-white/[0.18] text-[13px] font-semibold text-white shrink-0 active:scale-95 transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FF6B35]/20 border border-[#FF6B35]/40 hover:bg-[#FF6B35]/30 text-[12.5px] font-bold text-[#FF6B35] shrink-0 active:scale-95 transition-all"
           >
-            <MicVocal className="w-4 h-4" />
-            Lyrics
+            <MicVocal className="w-3.5 h-3.5" />
+            Lirik
           </button>
 
           <button
@@ -547,23 +547,32 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({ onOpenArtist
             <ChevronUp className="w-3 h-3 text-[#FF6B35]" /> Geser ke atas
           </span>
         </div>
-        <div className="h-[54px] p-1.5 rounded-full bg-[#16161a]/78 backdrop-blur-2xl border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] grid grid-cols-2 gap-1.5">
-          {(
-            [
-              { id: 'up-next', label: `Antrean (${queue.length})` },
-              { id: 'related', label: 'Rekomendasi' },
-            ] as { id: BottomTab; label: string }[]
-          ).map((tab) => (
-            <motion.button
-              key={tab.id}
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => setActiveSheetTab(tab.id)}
-              className="h-full rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.12] text-[12px] font-bold tracking-wide text-white transition-all"
-            >
-              {tab.label}
-            </motion.button>
-          ))}
+        <div className="h-[54px] p-1.5 rounded-full bg-[#16161a]/86 backdrop-blur-lg border border-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] grid grid-cols-3 gap-1">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={() => setActiveSheetTab('up-next')}
+            className="h-full rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.12] text-[11.5px] font-bold tracking-wide text-white transition-all flex items-center justify-center"
+          >
+            Antrean ({queue.length})
+          </motion.button>
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={() => setIsLyricsExpanded(true)}
+            className="h-full rounded-full bg-[#FF6B35]/20 hover:bg-[#FF6B35]/30 border border-[#FF6B35]/40 text-[11.5px] font-bold tracking-wide text-[#FF6B35] transition-all flex items-center justify-center gap-1"
+          >
+            <MicVocal className="w-3.5 h-3.5" />
+            Lirik
+          </motion.button>
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={() => setActiveSheetTab('related')}
+            className="h-full rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.12] text-[11.5px] font-bold tracking-wide text-white transition-all flex items-center justify-center"
+          >
+            Rekomendasi
+          </motion.button>
         </div>
       </motion.div>
 

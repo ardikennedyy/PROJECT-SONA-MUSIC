@@ -195,7 +195,7 @@ export const ExpandedLyricsModal: React.FC = () => {
       animate={{ y: 0 }}
       exit={{ y: '100%' }}
       transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-      className="fixed inset-0 z-[65] max-w-md mx-auto bg-[#0A0A0D] flex flex-col overflow-hidden"
+      className="fixed inset-0 h-[100dvh] z-[65] max-w-md mx-auto bg-[#0A0A0D] flex flex-col overflow-hidden"
     >
       {/* Solid Opaque Base + Adaptive Color Overlay */}
       <div
@@ -209,9 +209,9 @@ export const ExpandedLyricsModal: React.FC = () => {
       />
 
       {/* Content Layer */}
-      <div className="relative z-10 flex flex-col h-full px-4 pt-3 pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
+      <div className="relative z-10 flex flex-col h-full px-4 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-[calc(18px+env(safe-area-inset-bottom,0px))]">
         {/* Floating iOS Dock Top Header */}
-        <header className="h-[56px] px-2 mb-3 rounded-full bg-[#16161a]/72 backdrop-blur-2xl border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-between gap-2 shrink-0">
+        <header className="h-[54px] px-2 mb-2.5 rounded-full bg-[#16161a]/82 backdrop-blur-lg border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             aria-label="Close lyrics"
