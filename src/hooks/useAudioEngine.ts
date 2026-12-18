@@ -7,6 +7,7 @@ import {
   playYouTubeVideo,
   seekYouTubeVideo,
   setYouTubeEndedHandler,
+  setYouTubeKeepPlaying,
   setYouTubeVolume,
   stopYouTubeVideo,
 } from '../utils/youtubePlayer';
@@ -83,10 +84,13 @@ export function useAudioEngine({
     setYouTubeEndedHandler(() => onTrackEndedRef.current());
   }, []);
 
-  // Keep background playback alive when user switches tabs or minimizes the app
+  // Keep background playback alive when user exits/minimizes app or locks screen
   useEffect(() => {
-    const handleVisibility = () => {
+    const resumeActiveAudio = () => {
       if (!isPlayingRef.current) return;
+      if (ctxRef.current?.state === 'suspended') {
+        ctxRef.current.resume().catch(() => {});
+      }
       if (trackRef.current.audioUrl && trackRef.current.isOnline && onlineAudioRef.current) {
         if (onlineAudioRef.current.paused) {
           onlineAudioRef.current.play().catch(() => {});
@@ -96,11 +100,29 @@ export function useAudioEngine({
           audioElRef.current.play().catch(() => {});
         }
       } else if (trackRef.current.youtubeVideoId) {
-        playYouTubeVideo(trackRef.current.youtubeVideoId, currentTimeRef.current, sleepFadeRef.current * 100);
+        setYouTubeKeepPlaying(true);
+        playYouTubeVideo(
+          trackRef.current.youtubeVideoId,
+          currentTimeRef.current,
+          sleepFadeRef.current * 100
+        );
       }
     };
+
+    const handleVisibility = () => {
+      if (!isPlayingRef.current) return;
+      resumeActiveAudio();
+      // Mobile browsers often pause media 150-500ms AFTER visibilitychange fires — retry twice
+      window.setTimeout(resumeActiveAudio, 220);
+      window.setTimeout(resumeActiveAudio, 650);
+    };
+
     document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handleVisibility);
+    };
   }, []);
 
   const initAmbientGraph = useCallback((ctx: AudioContext, destination: AudioNode) => {

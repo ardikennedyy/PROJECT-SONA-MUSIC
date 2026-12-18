@@ -246,10 +246,8 @@ const SonaAppShell: React.FC = () => {
         {/* Floating Toast */}
         <Toast />
 
-        {/* Smooth Opening Brand Splash Animation */}
-        <AnimatePresence>
-          {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
-        </AnimatePresence>
+        {/* Smooth Ultra-Light Opening Brand Splash Animation */}
+        {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
       </div>
     </div>
   );

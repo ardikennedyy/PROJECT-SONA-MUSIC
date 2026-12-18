@@ -49,9 +49,14 @@ let playerInstance: YTPlayerInstance | null = null;
 let playerReadyPromise: Promise<YTPlayerInstance> | null = null;
 let currentLoadedVideoId: string | null = null;
 let endedCallback: (() => void) | null = null;
+let shouldKeepPlaying = false;
 
 export function setYouTubeEndedHandler(cb: () => void) {
   endedCallback = cb;
+}
+
+export function setYouTubeKeepPlaying(playing: boolean) {
+  shouldKeepPlaying = playing;
 }
 
 function loadYouTubeIframeAPI(): Promise<void> {
@@ -105,6 +110,13 @@ export async function ensureYouTubePlayer(): Promise<YTPlayerInstance | null> {
         onStateChange: (event) => {
           if (event.data === 0) {
             endedCallback?.();
+          } else if (event.data === 2 && shouldKeepPlaying && document.hidden) {
+            // Browser attempted to auto-pause iframe when app was backgrounded: immediately resume
+            try {
+              event.target.playVideo();
+            } catch {
+              // Ignore
+            }
           }
         },
       },
@@ -115,6 +127,7 @@ export async function ensureYouTubePlayer(): Promise<YTPlayerInstance | null> {
 }
 
 export async function playYouTubeVideo(videoId: string, startSec = 0, volume = 100) {
+  shouldKeepPlaying = true;
   const player = await ensureYouTubePlayer();
   if (!player) return;
   try {
@@ -133,6 +146,7 @@ export async function playYouTubeVideo(videoId: string, startSec = 0, volume = 1
 }
 
 export function pauseYouTubeVideo() {
+  shouldKeepPlaying = false;
   try {
     playerInstance?.pauseVideo();
   } catch {
@@ -141,6 +155,7 @@ export function pauseYouTubeVideo() {
 }
 
 export function stopYouTubeVideo() {
+  shouldKeepPlaying = false;
   currentLoadedVideoId = null;
   try {
     playerInstance?.stopVideo();
