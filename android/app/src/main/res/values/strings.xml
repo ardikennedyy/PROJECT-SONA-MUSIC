@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">sona</string>
+    <string name="title_activity_main">sona</string>
+    <string name="package_name">com.ardi.sonamusic</string>
+    <string name="custom_url_scheme">com.ardi.sonamusic</string>
+</resources>
